@@ -1,0 +1,74 @@
+.footer {
+  background-color: var(--bg-card); /* Цвет карточек из дизайн-системы */
+  border-top: 2px solid var(--border-color);
+  margin-top: auto; /* Прижимает футер к низу, если контента мало */
+  padding-top: 40px;
+}
+
+.inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+  flex-wrap: wrap; /* На мобилках блоки перенесутся вниз */
+}
+
+.brand {
+  max-width: 300px;
+}
+
+.logo {
+  font-family: 'Abril Fatface', serif;
+  font-size: 24px;
+  color: var(--color-title);
+  text-decoration: none;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.description {
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.title {
+  color: var(--color-title);
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 4px;
+  text-decoration: none; 
+  display: inline-block;
+  transition: color 0.2s;
+}
+
+.title:hover {
+  color: var(--accent); 
+}
+
+.link {
+  color: var(--color-text);
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.link:hover {
+  color: var(--accent);
+}
+
+.bottom {
+  border-top: 2px solid var(--border-color);
+  text-align: center;
+  padding: 20px;
+  color: var(--color-text);
+  font-size: 13px;
+}

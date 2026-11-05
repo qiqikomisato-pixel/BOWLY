@@ -1,0 +1,13 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh; /* Высота на весь экран */
+}
+
+.main {
+  flex: 1; /* Растягивает контент, прижимая футер к низу */
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px;
+}

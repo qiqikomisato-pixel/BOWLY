@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import Header from './components/Header/Header'
+import Layout from './components/Layout/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import Home from './pages/Home/Home'
 import Sets from './pages/Sets/Sets'
@@ -15,38 +15,45 @@ import Admin from './pages/Admin/Admin'
 function App() {
   return (
     <BrowserRouter>
-      <Header />
-      <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '20px' }}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/sets" element={<Sets />} />
-          <Route path="/catalog" element={<Catalog />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+      <Routes>
+        <Route path="/" element={<Layout />}>
           
-          <Route path="/my-bowl" element={
+          {/* Публичные страницы */}
+          <Route index element={<Home />} />
+          <Route path="sets" element={<Sets />} />
+          <Route path="catalog" element={<Catalog />} />
+          <Route path="login" element={<Login />} />
+          <Route path="register" element={<Register />} />
+          
+          <Route path="cart" element={<Cart />} />
+          
+          {/* Приватные страницы (только для авторизованных) */}
+          <Route path="my-bowl" element={
             <ProtectedRoute>
               <MyBowl />
             </ProtectedRoute>
           } />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/profile" element={
+          
+          <Route path="profile" element={
             <ProtectedRoute>
               <Profile />
             </ProtectedRoute>
           } />
-          <Route path="/checkout" element={
+          
+          <Route path="checkout" element={
             <ProtectedRoute>
               <Checkout />
             </ProtectedRoute>
           } />
-          <Route path="/admin" element={
+          
+          <Route path="admin" element={
             <ProtectedRoute>
               <Admin />
             </ProtectedRoute>
           } />
-        </Routes>
-      </main>
+          
+        </Route>
+      </Routes>
     </BrowserRouter>
   )
 }
