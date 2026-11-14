@@ -1,23 +1,24 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.api import sets # <-- Импортируем наш роутер
 
-# Создаём приложение
 app = FastAPI(
     title="BOWLY API",
     description="API для онлайн-конструктора здорового питания",
     version="1.0.0"
 )
 
-# Настраиваем CORS, чтобы React (localhost:5173) мог делать запросы
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"], # Адреса нашего фронтенда
+    allow_origins=["http://localhost:5173", "http://localhost:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Простой тестовый эндпоинт, чтобы проверить, что сервер работает
+# Подключаем роутер
+app.include_router(sets.router)
+
 @app.get("/")
 async def root():
     return {"message": "BOWLY API is running!"}

@@ -3,9 +3,18 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 export const api = createApi({
   reducerPath: 'api',
   baseQuery: fetchBaseQuery({
-    baseUrl: '/api',
+    baseUrl: 'http://localhost:8000/api', // <-- Адрес нашего бэкенда
     credentials: 'include',
   }),
-  tagTypes: ['User', 'Product', 'Order'],
-  endpoints: () => ({}),
+  tagTypes: ['Sets', 'Ingredients', 'User'],
+  endpoints: (builder) => ({
+    // Получить все сеты
+    getSets: builder.query({
+      query: ({ page = 1, size = 12, category = 'all' }) => 
+        `/sets?page=${page}&size=${size}&category=${category}`,
+      providesTags: ['Sets'],
+    }),
+  }),
 })
+
+export const { useGetSetsQuery } = api

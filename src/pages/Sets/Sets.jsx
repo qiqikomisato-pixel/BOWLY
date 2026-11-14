@@ -1,32 +1,20 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { addItem } from '../../store/slices/cartSlice'
-// import { getProducts } from '../../api/products'
-import { getProducts } from '../../data/products'
+import { useGetSetsQuery } from '../../api/api'
 import pageStyles from '../../styles/page.module.css'
 import styles from './Sets.module.css'
 
 export default function Sets() {
   const dispatch = useDispatch()
   const { t } = useTranslation()
+  
   const [filter, setFilter] = useState('all')
-  const [products, setProducts] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState(1)
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const data = await getProducts()
-        setProducts(data)
-      } catch (error) {
-        console.error('Ошибка загрузки товаров:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchProducts()
-  }, [])
+  // Загружаем данные из API с учетом страницы и фильтра
+  const { data, isLoading, isError } = useGetSetsQuery({ page, size: 12, category: filter })
 
   const filters = [
     { id: 'all', label: t('sets.filters.all') },
@@ -36,28 +24,39 @@ export default function Sets() {
     { id: 'spicy', label: t('sets.filters.spicy') },
   ]
 
-  const filteredProducts = filter === 'all' 
-    ? products 
-    : products.filter(p => p.category === filter)
-
-  const handleAddToCart = (product) => {
-    dispatch(addItem({
-      id: product.id,
-      name: product.name,
-      emoji: product.emoji,
-      price: product.price,
-      quantity: 1,
-      ingredients: product.ingredients
-    }))
+  // При смене фильтра сбрасываем страницу на первую
+  const handleFilterChange = (id) => {
+    setFilter(id)
+    setPage(1)
   }
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className={pageStyles.container}>
         <h1 className={pageStyles.title}>{t('sets.title')}</h1>
         <p className={pageStyles.subtitle}>Загрузка...</p>
       </div>
     )
+  }
+
+  if (isError) {
+    return (
+      <div className={pageStyles.container}>
+        <h1 className={pageStyles.title}>{t('sets.title')}</h1>
+        <p className={pageStyles.subtitle}>Ошибка загрузки данных</p>
+      </div>
+    )
+  }
+
+  const handleAddToCart = (product) => {
+    dispatch(addItem({
+      id: Date.now() + product.id,
+      name: product.name,
+      emoji: product.emoji,
+      price: product.price,
+      quantity: 1,
+      ingredients: product.ingredients
+    }))
   }
 
   return (
@@ -70,7 +69,7 @@ export default function Sets() {
           <button
             key={f.id}
             className={`${styles.filterBtn} ${filter === f.id ? styles.activeFilter : ''}`}
-            onClick={() => setFilter(f.id)}
+            onClick={() => handleFilterChange(f.id)}
           >
             {f.label}
           </button>
@@ -78,7 +77,7 @@ export default function Sets() {
       </div>
 
       <div className={styles.setsGrid}>
-        {filteredProducts.map(product => (
+        {data?.items.map(product => (
           <div key={product.id} className={styles.setCard}>
             <div className={styles.setEmoji}>{product.emoji || '🥗'}</div>
             <h3 className={styles.setName}>{product.name}</h3>
@@ -105,6 +104,32 @@ export default function Sets() {
           </div>
         ))}
       </div>
+
+      
+            {/* Блок пагинации */}
+      {data && data.pages > 1 && (
+        <div className={styles.pagination}>
+          <button 
+            className={styles.pageBtn}
+            disabled={page === 1} 
+            onClick={() => setPage(p => p - 1)}
+          >
+            Назад
+          </button>
+          
+          <span className={styles.pageInfo}>
+            Страница {data.page} из {data.pages}
+          </span>
+          
+          <button 
+            className={styles.pageBtn}
+            disabled={page === data.pages} 
+            onClick={() => setPage(p => p + 1)}
+          >
+            Вперед
+          </button>
+        </div>
+      )}
     </div>
   )
 }
