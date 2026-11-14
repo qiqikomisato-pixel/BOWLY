@@ -29,5 +29,3 @@ Thumbs.db
 *.log
 npm-debug.log*
 
-# Poetry
-poetry.lock

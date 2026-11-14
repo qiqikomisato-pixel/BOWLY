@@ -1,0 +1,1 @@
+from app.models.ingredient.ingredient import Ingredient
