@@ -1,23 +1,27 @@
-import { useState, useMemo, useEffect } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useMemo, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-// import { getIngredients } from '../../api/ingredients'
+import { useDispatch, useSelector } from 'react-redux'
+import { setStep, selectIngredient } from '../../store/slices/constructorSlice'
 import { getIngredients } from "../../data/products";
 import pageStyles from '../../styles/page.module.css'
 import styles from './Catalog.module.css'
 
 export default function Catalog() {
   const navigate = useNavigate()
-  const location = useLocation()
+  const dispatch = useDispatch()
   const { t } = useTranslation()
   
-  const [step, setStep] = useState(1)
-  const [selected, setSelected] = useState({})
+  // Берем данные из Redux
+  const step = useSelector(state => state.constructor.step)
+  const selected = useSelector(state => state.constructor.selected) || {}
+  
+  // Локальное состояние для загрузки ингредиентов
   const [loading, setLoading] = useState(true)
   const [allIngredients, setAllIngredients] = useState({})
   const totalSteps = 5
 
-  // Загружаем ингредиенты из API
+  // Загружаем ингредиенты из мок-API (data/products.js)
   useEffect(() => {
     const fetchIngredients = async () => {
       try {
@@ -38,16 +42,6 @@ export default function Catalog() {
     }
     fetchIngredients()
   }, [])
-
-  // Загружаем сохранённые данные при открытии
-  useEffect(() => {
-    if (location.state?.selected) {
-      setSelected(location.state.selected)
-    }
-    if (location.state?.step) {
-      setStep(location.state.step)
-    }
-  }, [location.state])
 
   const stepsData = {
     1: {
@@ -80,9 +74,10 @@ export default function Catalog() {
     }
   }
 
-  const currentData = stepsData[step]
+  const currentData = stepsData[step] || stepsData[1]
   const currentOptions = allIngredients[step] || []
 
+  // Подсчет БЖУ
   const nutrition = useMemo(() => {
     let total = { calories: 0, protein: 0, fats: 0, carbs: 0 }
     
@@ -109,27 +104,8 @@ export default function Catalog() {
   }, [selected, allIngredients])
 
   const handleSelect = (id) => {
-    if (currentData.multiple) {
-      const currentSelected = selected[step] || []
-      if (currentSelected.includes(id)) {
-        setSelected(prev => ({
-          ...prev,
-          [step]: currentSelected.filter(item => item !== id)
-        }))
-      } else {
-        if (currentSelected.length < currentData.maxSelect) {
-          setSelected(prev => ({
-            ...prev,
-            [step]: [...currentSelected, id]
-          }))
-        }
-      }
-    } else {
-      setSelected(prev => ({
-        ...prev,
-        [step]: prev[step] === id ? null : id
-      }))
-    }
+    // Вся логика теперь в Redux (constructorSlice)
+    dispatch(selectIngredient({ step, id }))
   }
 
   const isSelected = (id) => {
@@ -146,11 +122,11 @@ export default function Catalog() {
   }
 
   const nextStep = () => {
-    if (step < totalSteps) setStep(step + 1)
+    if (step < totalSteps) dispatch(setStep(step + 1))
   }
 
   const prevStep = () => {
-    if (step > 1) setStep(step - 1)
+    if (step > 1) dispatch(setStep(step - 1))
   }
 
   if (loading) {
@@ -208,7 +184,7 @@ export default function Catalog() {
         <button 
           onClick={() => {
             if (step === totalSteps) {
-              navigate('/my-bowl', { state: { selected } })
+              navigate('/my-bowl') // MyBowl сам возьмет данные из Redux
             } else {
               nextStep()
             }

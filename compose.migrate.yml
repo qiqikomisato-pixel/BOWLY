@@ -1,0 +1,31 @@
+services:
+  database:
+    extends:
+      file: docker-compose.yml
+      service: database
+    networks:
+      - bowly_network
+
+  migrate:
+    build: ./backend
+    container_name: bowly-migrate
+    user: root
+    volumes:
+      - ./backend:/app
+    env_file:
+      - ./.env
+    environment:
+      - POSTGRES_HOST=bowly-database
+    networks:
+      - bowly_network
+    entrypoint: ["poetry", "run", "alembic"]
+    depends_on:
+      database:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+
+networks:
+  bowly_network:
+    external: true

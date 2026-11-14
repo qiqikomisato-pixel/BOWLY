@@ -1,0 +1,39 @@
+services:
+  backend:
+    build: ./backend
+    container_name: bowly-backend
+    volumes:
+      - ./backend:/app
+    env_file:
+      - ./.env
+    environment:
+      - POSTGRES_HOST=db
+    ports:
+      - "8000:8000"
+    networks:
+      - bowly_network
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: postgres:16-alpine
+    container_name: bowly-database
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    env_file:
+      - .env
+    networks:
+      - bowly_network
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "$POSTGRES_USER", "-d", "$POSTGRES_DB" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  postgres_data:
+
+networks:
+  bowly_network:
