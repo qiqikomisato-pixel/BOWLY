@@ -8,13 +8,10 @@ if errorlevel 1 exit /b 1
 call npm install
 if errorlevel 1 exit /b 1
 
-call npm run build
-if errorlevel 1 exit /b 1
-
 docker compose -f compose.migrate.yml run --rm migrate upgrade head
 if errorlevel 1 exit /b 1
 
-docker compose -f compose.seed.yml run --rm seed /app/app/fixtures/booksFactory.py
+docker compose -f compose.seed.yml run --rm seed app/fixtures/seed.py
 if errorlevel 1 exit /b 1
 
 docker compose up

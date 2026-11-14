@@ -28,4 +28,3 @@ volumes:
 
 networks:
   bowly_network:
-    external: true

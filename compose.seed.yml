@@ -1,0 +1,29 @@
+services:
+  database:
+    extends:
+      file: docker-compose.yml
+      service: database
+    networks:
+      - bowly_network
+
+  seed:
+    build: ./backend
+    container_name: bowly-seed
+    volumes:
+      - ./backend:/app
+    env_file:
+      - ./.env
+    environment:
+      - POSTGRES_HOST=bowly-database
+    networks:
+      - bowly_network
+    entrypoint: ["poetry", "run", "python"]
+    depends_on:
+      database:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+
+networks:
+  bowly_network:
