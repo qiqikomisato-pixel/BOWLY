@@ -3,6 +3,7 @@ import Layout from './components/Layout/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import Home from './pages/Home/Home'
 import Sets from './pages/Sets/Sets'
+import SetDetail from './pages/SetDetail/SetDetail'
 import Catalog from './pages/Catalog/Catalog'
 import MyBowl from './pages/MyBowl/MyBowl'
 import Cart from './pages/Cart/Cart'
@@ -21,6 +22,7 @@ function App() {
           {/* Публичные страницы */}
           <Route index element={<Home />} />
           <Route path="sets" element={<Sets />} />
+          <Route path="sets/:id" element={<SetDetail />} /> 
           <Route path="catalog" element={<Catalog />} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />

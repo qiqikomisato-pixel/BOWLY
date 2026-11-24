@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from app.database import get_db
@@ -39,3 +39,17 @@ async def get_sets(
         "size": size,
         "pages": (total + size - 1) // size # Всего страниц
     }
+
+@router.get("/{set_id}")
+async def get_set_by_id(
+    set_id: str,
+    db: AsyncSession = Depends(get_db)
+):
+    # Ищем сет по ID
+    result = await db.execute(select(BowlSet).where(BowlSet.id == set_id))
+    bowl_set = result.scalar_one_or_none()
+    
+    if not bowl_set:
+        raise HTTPException(status_code=404, detail="Set not found")
+        
+    return bowl_set

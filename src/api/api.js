@@ -14,7 +14,11 @@ export const api = createApi({
         `/sets?page=${page}&size=${size}&category=${category}`,
       providesTags: ['Sets'],
     }),
+    getSetById: builder.query({
+      query: (id) => `/sets/${id}`,
+      providesTags: (result, error, id) => [{ type: 'Sets', id }],
+    }),
   }),
 })
 
-export const { useGetSetsQuery } = api
+export const { useGetSetsQuery , useGetSetByIdQuery} = api

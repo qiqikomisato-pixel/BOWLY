@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { addItem } from '../../store/slices/cartSlice'
 import { useGetSetsQuery } from '../../api/api'
 import pageStyles from '../../styles/page.module.css'
@@ -48,7 +49,11 @@ export default function Sets() {
     )
   }
 
-  const handleAddToCart = (product) => {
+  const handleAddToCart = (e, product) => {
+    // Предотвращаем переход по ссылке, если нажали на кнопку "В корзину"
+    e.preventDefault()
+    e.stopPropagation()
+    
     dispatch(addItem({
       id: Date.now() + product.id,
       name: product.name,
@@ -78,7 +83,12 @@ export default function Sets() {
 
       <div className={styles.setsGrid}>
         {data?.items.map(product => (
-          <div key={product.id} className={styles.setCard}>
+          <Link 
+            to={`/sets/${product.id}`} 
+            key={product.id} 
+            className={styles.setCard}
+            style={{ textDecoration: 'none', color: 'inherit' }}
+          >
             <div className={styles.setEmoji}>{product.emoji || '🥗'}</div>
             <h3 className={styles.setName}>{product.name}</h3>
             <div className={styles.setTags}>
@@ -96,17 +106,16 @@ export default function Sets() {
               <span className={styles.setPrice}>{product.price} ₽</span>
               <button 
                 className={styles.addBtn}
-                onClick={() => handleAddToCart(product)}
+                onClick={(e) => handleAddToCart(e, product)}
               >
                 {t('sets.addToCart')}
               </button>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
 
-      
-            {/* Блок пагинации */}
+      {/* Блок пагинации */}
       {data && data.pages > 1 && (
         <div className={styles.pagination}>
           <button 
