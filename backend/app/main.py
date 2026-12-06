@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.api import sets # <-- Импортируем наш роутер
+from app.api import sets , ingredients # <-- Импортируем наш роутер
 
 app = FastAPI(
     title="BOWLY API",
@@ -18,6 +18,7 @@ app.add_middleware(
 
 # Подключаем роутер
 app.include_router(sets.router)
+app.include_router(ingredients.router) 
 
 @app.get("/")
 async def root():

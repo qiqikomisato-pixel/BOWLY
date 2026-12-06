@@ -6,6 +6,7 @@ import { addItem } from '../../store/slices/cartSlice'
 import { Check } from 'lucide-react'
 import pageStyles from '../../styles/page.module.css'
 import styles from './SetDetail.module.css'
+import { formatWeight } from '../../utils/format'
 
 export default function SetDetail() {
   const { id } = useParams()
@@ -68,7 +69,7 @@ export default function SetDetail() {
               {product.ingredients.map((ing, index) => (
                 <li key={index} className={styles.ingredientItem}>
                   <Check size={18} className={styles.checkIcon} />
-                  <span>{ing.emoji} {ing.name} ({ing.weight})</span> 
+                  <span>{ing.emoji} {ing.name} ({formatWeight(ing.weight, lang)})</span>
                 </li>
               ))}
             </ul>

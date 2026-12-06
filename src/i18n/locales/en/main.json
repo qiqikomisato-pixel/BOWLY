@@ -1,4 +1,7 @@
 {
+    "common": {
+        "loading": "Loading..."
+    },
     "header": {
         "logo": "BOWLY 🥗",
         "home": "Home",
@@ -70,7 +73,15 @@
         "back": "Back",
         "next": "Next →",
         "finish": "Go to My Bowl →",
-        "skip": "Skip step"
+        "skip": "Skip step",
+        "stepDescriptions": {
+            "base": "What will be the base of your bowl?",
+            "protein": "Add a source of protein",
+            "vegetables": "Choose up to 3 vegetables",
+            "sauce": "What will give flavor to your bowl?",
+            "topping": "The finishing touch"
+        },
+        "selected": "Selected"
     },
     "myBowl": {
         "title": "My Bowl",

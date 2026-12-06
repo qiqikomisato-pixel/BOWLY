@@ -1,94 +1,57 @@
-import { useMemo, useEffect, useState } from 'react'
+import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 import { setStep, selectIngredient } from '../../store/slices/constructorSlice'
-import { getIngredients } from "../../data/products";
+import { useGetIngredientsQuery } from '../../api/api'
 import pageStyles from '../../styles/page.module.css'
 import styles from './Catalog.module.css'
+import { formatWeight } from '../../utils/format'
 
 export default function Catalog() {
   const navigate = useNavigate()
   const dispatch = useDispatch()
-  const { t } = useTranslation()
-  
-  // Берем данные из Redux
-  const step = useSelector(state => state.constructor.step)
-  const selected = useSelector(state => state.constructor.selected) || {}
-  
-  // Локальное состояние для загрузки ингредиентов
-  const [loading, setLoading] = useState(true)
-  const [allIngredients, setAllIngredients] = useState({})
+  const { t, i18n } = useTranslation()
+
+  const step = useSelector(state => state.constructorState.step)
+  const selected = useSelector(state => state.constructorState.selected) || {}
+  const lang = i18n.language === 'en' ? 'en' : 'ru'
   const totalSteps = 5
 
-  // Загружаем ингредиенты из мок-API (data/products.js)
-  useEffect(() => {
-    const fetchIngredients = async () => {
-      try {
-        const data = await getIngredients()
-        const grouped = {}
-        data.forEach(item => {
-          if (!grouped[item.step]) {
-            grouped[item.step] = []
-          }
-          grouped[item.step].push(item)
-        })
-        setAllIngredients(grouped)
-      } catch (error) {
-        console.error('Ошибка загрузки ингредиентов:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchIngredients()
-  }, [])
+  // ВАРИАНТ А: грузим ВСЕ ингредиенты сразу, без фильтра по step
+  const { data: allIngredientsFlat = [], isLoading } = useGetIngredientsQuery({ lang })
+
+  // Группируем по шагам в памяти
+  const allIngredients = useMemo(() => {
+    const grouped = {}
+    allIngredientsFlat.forEach(item => {
+      if (!grouped[item.step]) grouped[item.step] = []
+      grouped[item.step].push(item)
+    })
+    return grouped
+  }, [allIngredientsFlat])
+
+  const currentOptions = allIngredients[step] || []
 
   const stepsData = {
-    1: {
-      title: 'Выбери основу',
-      description: 'Что будет базой твоего боула?',
-      multiple: false,
-    },
-    2: {
-      title: 'Выбери белок',
-      description: 'Добавь источник белка',
-      multiple: false,
-    },
-    3: {
-      title: 'Выбери овощи',
-      description: 'Выбери до 3 овощей',
-      multiple: true,
-      maxSelect: 3,
-    },
-    4: {
-      title: 'Выбери соус',
-      description: 'Что придаст вкус твоему боулу?',
-      multiple: false,
-      canSkip: true,
-    },
-    5: {
-      title: 'Выбери посыпку',
-      description: 'Финишный штрих',
-      multiple: false,
-      canSkip: true,
-    }
+    1: { title: t('steps.base'), description: t('catalog.stepDescriptions.base'), multiple: false },
+    2: { title: t('steps.protein'), description: t('catalog.stepDescriptions.protein'), multiple: false },
+    3: { title: t('steps.vegetables'), description: t('catalog.stepDescriptions.vegetables'), multiple: true, maxSelect: 3 },
+    4: { title: t('steps.sauce'), description: t('catalog.stepDescriptions.sauce'), multiple: false, canSkip: true },
+    5: { title: t('steps.topping'), description: t('catalog.stepDescriptions.topping'), multiple: false, canSkip: true },
   }
 
   const currentData = stepsData[step] || stepsData[1]
-  const currentOptions = allIngredients[step] || []
 
-  // Подсчет БЖУ
+  // Теперь БЖУ считается корректно — по всем шагам, а не только текущему
   const nutrition = useMemo(() => {
-    let total = { calories: 0, protein: 0, fats: 0, carbs: 0 }
-    
+    const total = { calories: 0, protein: 0, fats: 0, carbs: 0 }
     Object.keys(selected).forEach(stepKey => {
       const stepNum = parseInt(stepKey)
       const selectedIds = selected[stepKey]
       if (!selectedIds) return
-      
       const ids = Array.isArray(selectedIds) ? selectedIds : [selectedIds]
       const options = allIngredients[stepNum] || []
-      
       ids.forEach(id => {
         const option = options.find(o => o.id === id)
         if (option) {
@@ -99,12 +62,10 @@ export default function Catalog() {
         }
       })
     })
-    
     return total
   }, [selected, allIngredients])
 
   const handleSelect = (id) => {
-    // Вся логика теперь в Redux (constructorSlice)
     dispatch(selectIngredient({ step, id }))
   }
 
@@ -129,11 +90,11 @@ export default function Catalog() {
     if (step > 1) dispatch(setStep(step - 1))
   }
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className={pageStyles.container}>
         <h1 className={pageStyles.title}>{t('catalog.title')}</h1>
-        <p className={pageStyles.subtitle}>Загрузка...</p>
+        <p className={pageStyles.subtitle}>{t('common.loading')}</p>
       </div>
     )
   }
@@ -156,21 +117,23 @@ export default function Catalog() {
         <p className={styles.stepDescription}>{currentData.description}</p>
         {currentData.multiple && (
           <p className={styles.selectionCount}>
-            Выбрано: {(selected[step] || []).length} / {currentData.maxSelect}
+            {t('catalog.selected')}: {(selected[step] || []).length} / {currentData.maxSelect}
           </p>
         )}
         <div className={styles.optionsGrid}>
           {currentOptions.map((option) => (
-            <div 
-              key={option.id} 
+            <div
+              key={option.id}
               className={`${styles.optionCard} ${isSelected(option.id) ? styles.selected : ''}`}
               onClick={() => handleSelect(option.id)}
             >
               <div className={styles.optionEmoji}>{option.emoji}</div>
               <div className={styles.optionName}>{option.name}</div>
               <div className={styles.optionTooltip}>
-                {option.weight} · {option.calories} ккал
-                <span className={styles.optionDescription}>{option.description}</span>
+                {formatWeight(option.weight, lang)} · {option.calories} {t('units.kcal')}
+                {option.description && (
+                  <span className={styles.optionDescription}>{option.description}</span>
+                )}
               </div>
             </div>
           ))}
@@ -181,14 +144,14 @@ export default function Catalog() {
         <button onClick={prevStep} disabled={step === 1}>
           {t('catalog.back')}
         </button>
-        <button 
+        <button
           onClick={() => {
             if (step === totalSteps) {
-              navigate('/my-bowl') // MyBowl сам возьмет данные из Redux
+              navigate('/my-bowl')
             } else {
               nextStep()
             }
-          }} 
+          }}
           disabled={!isStepValid()}
         >
           {step === totalSteps ? t('catalog.finish') : t('catalog.next')}
@@ -196,10 +159,10 @@ export default function Catalog() {
       </div>
 
       <div className={styles.nutritionBar}>
-        <span>🔥 {Math.round(nutrition.calories)} ккал</span>
-        <span>💪 {nutrition.protein.toFixed(1)}г белка</span>
-        <span>🧈 {nutrition.fats.toFixed(1)}г жиров</span>
-        <span>🌾 {nutrition.carbs.toFixed(1)}г углеводов</span>
+        <span>🔥 {Math.round(nutrition.calories)} {t('units.kcal')}</span>
+        <span>💪 {nutrition.protein.toFixed(1)}{t('units.gram')} {t('units.protein')}</span>
+        <span>🧈 {nutrition.fats.toFixed(1)}{t('units.gram')} {t('units.fats')}</span>
+        <span>🌾 {nutrition.carbs.toFixed(1)}{t('units.gram')} {t('units.carbs')}</span>
       </div>
     </div>
   )

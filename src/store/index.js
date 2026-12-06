@@ -8,7 +8,7 @@ export const store = configureStore({
   reducer: {
     cart: cartReducer,
     auth: authReducer,
-    constructor: constructorReducer,
+    constructorState: constructorReducer,
     [api.reducerPath]: api.reducer,
   },
   middleware: (getDefaultMiddleware) =>
