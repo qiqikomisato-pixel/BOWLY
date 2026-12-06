@@ -9,14 +9,18 @@ import styles from './Sets.module.css'
 
 export default function Sets() {
   const dispatch = useDispatch()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation() // <-- Добавили i18n
   
   const [filter, setFilter] = useState('all')
   const [page, setPage] = useState(1)
+  
+  // Определяем текущий язык для API
+  const lang = i18n.language === 'en' ? 'en' : 'ru'
 
-  // Загружаем данные из API с учетом страницы и фильтра
-  const { data, isLoading, isError } = useGetSetsQuery({ page, size: 12, category: filter })
-
+  // <-- Передали lang в запрос
+  const { data, isLoading, isError } = useGetSetsQuery({ page, size: 12, category: filter, lang })
+  
+  // ... остальной код без изменений ...
   const filters = [
     { id: 'all', label: t('sets.filters.all') },
     { id: 'chicken', label: t('sets.filters.chicken') },
@@ -92,15 +96,17 @@ export default function Sets() {
             <div className={styles.setEmoji}>{product.emoji || '🥗'}</div>
             <h3 className={styles.setName}>{product.name}</h3>
             <div className={styles.setTags}>
-              {product.tags && product.tags.map((tag, i) => (
-                <span key={i} className={styles.tag}>{tag}</span>
-              ))}
+              {product.tags && product.tags.map((tag, i) => {
+                const translatedTag = tag === 'Хит' ? t('tags.hit') : 
+                                      tag === 'Новинка' ? t('tags.new') : tag;
+                return <span key={i} className={styles.tag}>{translatedTag}</span>;
+              })}
             </div>
             <div className={styles.setNutrition}>
-              <span>🔥 {product.calories || 0} ккал</span>
-              <span>💪 {product.protein || 0}г</span>
-              <span>🧈 {product.fats || 0}г</span>
-              <span>🌾 {product.carbs || 0}г</span>
+              <span>🔥 {product.calories || 0} {t('units.kcal')}</span>
+              <span>💪 {product.protein || 0}{t('units.gram')}</span>
+              <span>🧈 {product.fats || 0}{t('units.gram')}</span>
+              <span>🌾 {product.carbs || 0}{t('units.gram')}</span>
             </div>
             <div className={styles.setFooter}>
               <span className={styles.setPrice}>{product.price} ₽</span>

@@ -72,3 +72,28 @@
   color: var(--color-text);
   font-size: 13px;
 }
+/* Сброс дефолтных стилей ссылок */
+.footerLink {
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footerLink:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* Если ссылки в колонке контактов */
+.contactLink {
+  display: block;
+  color: var(--text-primary);
+  text-decoration: none;
+  margin-bottom: 8px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px;
+}
+
+.contactLink:hover {
+  color: var(--accent);
+}

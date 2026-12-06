@@ -1,63 +1,89 @@
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useDispatch } from 'react-redux'
 import { useGetSetByIdQuery } from '../../api/api'
 import { addItem } from '../../store/slices/cartSlice'
+import { Check } from 'lucide-react'
 import pageStyles from '../../styles/page.module.css'
+import styles from './SetDetail.module.css'
 
 export default function SetDetail() {
   const { id } = useParams()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const dispatch = useDispatch()
+  const navigate = useNavigate()
 
-  const { data: product, isLoading, isError } = useGetSetByIdQuery(id)
+  const lang = i18n.language === 'en' ? 'en' : 'ru'
 
-  if (isLoading) return <div className={pageStyles.container}>Загрузка...</div>
-  if (isError || !product) return <div className={pageStyles.container}>Сет не найден</div>
+  // Передаем объект { id, lang } в хук
+  const { data: product, isLoading, isError } = useGetSetByIdQuery({ id, lang })
+
+  if (isLoading) return <div className={pageStyles.container}>{t('common.loading') || 'Загрузка...'}</div>
+  if (isError || !product) return <div className={pageStyles.container}>{t('sets.notFound')}</div>
 
   const handleAddToCart = () => {
     dispatch(addItem({
-      id: Date.now() + product.id,
+      id: Date.now().toString(),
       name: product.name,
       emoji: product.emoji,
       price: product.price,
       quantity: 1,
-      ingredients: product.ingredients
+      // Сохраняем уже переведенные названия ингредиентов в корзину
+      ingredients: product.ingredients.map(ing => ing.name)
     }))
+  }
+
+  const handleEdit = () => {
+    navigate('/catalog', { state: { presetId: product.id } })
   }
 
   return (
     <div className={pageStyles.container}>
-      <Link to="/sets" style={{ marginBottom: '20px', display: 'inline-block' }}>← Назад к сетам</Link>
+      <div className={styles.backWrap}>
+        <Link to="/sets" className={styles.backLink}>← {t('sets.backToSets')}</Link>
+      </div>
       
-      <div style={{ display: 'flex', gap: '40px', marginTop: '20px' }}>
-        <div style={{ fontSize: '120px', background: 'var(--bg-card)', padding: '40px', borderRadius: '24px' }}>
-          {product.emoji}
+      <div className={styles.detailGrid}>
+        <div className={styles.imageWrapper}>
+          <span className={styles.emoji}>{product.emoji}</span>
         </div>
         
-        <div style={{ flex: 1 }}>
-          <h1 className={pageStyles.title}>{product.name}</h1>
-          <p style={{ fontSize: '18px', marginBottom: '20px' }}>
-            {product.calories} ккал · Белки: {product.protein}г · Жиры: {product.fats}г · Углеводы: {product.carbs}г
+        <div className={styles.info}>
+          <h1 className={styles.title}>{product.name}</h1>
+          
+          <div className={styles.bjuBlock}>
+            <span>{product.calories} {t('units.kcal')}</span>
+            <span>{t('units.protein')}: {product.protein}{t('units.gram')}</span>
+            <span>{t('units.fats')}: {product.fats}{t('units.gram')}</span>
+            <span>{t('units.carbs')}: {product.carbs}{t('units.gram')}</span>
+          </div>
+
+          <p className={styles.description}>
+            {product.description || t('sets.noDescription')}
           </p>
           
-          <div style={{ marginBottom: '20px' }}>
-            <h3>Состав:</h3>
-            <ul>
-              {product.ingredients.map(ingId => (
-                <li key={ingId}>{ingId}</li> // Показываем ID ингредиентов (потом заменим на названия)
+          <div className={styles.ingredientsBlock}>
+            <h3>{t('sets.ingredients')}</h3>
+            <ul className={styles.ingredientsList}>
+              {product.ingredients.map((ing, index) => (
+                <li key={index} className={styles.ingredientItem}>
+                  <Check size={18} className={styles.checkIcon} />
+                  <span>{ing.emoji} {ing.name} ({ing.weight})</span> 
+                </li>
               ))}
             </ul>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginTop: '40px' }}>
-            <h2 style={{ fontSize: '32px', margin: 0 }}>{product.price} ₽</h2>
-            <button 
-              onClick={handleAddToCart}
-              style={{ padding: '16px 32px', borderRadius: '50px', background: 'var(--accent)', border: 'none', fontSize: '18px', fontWeight: 'bold', cursor: 'pointer' }}
-            >
-              {t('sets.addToCart')}
-            </button>
+          <div className={styles.actions}>
+            <span className={styles.price}>{product.price} ₽</span>
+            <div className={styles.buttons}>
+              <button onClick={handleAddToCart} className={styles.btnPrimary}>
+                {t('sets.addToCart')}
+              </button>
+              <button onClick={handleEdit} className={styles.btnSecondary}>
+                {t('sets.edit')}
+              </button>
+            </div>
           </div>
         </div>
       </div>

@@ -12,6 +12,13 @@
         "cart": "Cart",
         "theme": "Dark"
     },
+    "footer": {
+        "description": "Build your perfect meal in 5 steps. Simple, tasty, healthy.",
+        "navigation": "Navigation",
+        "contacts": "Contacts",
+        "email": "hello@bowly.ru",
+        "copyright": "© {{year}} BOWLY. All rights reserved."
+    },
     "home": {
         "title": "Build your bowl in 5 steps",
         "subtitle": "Simple, tasty, healthy.",
@@ -37,7 +44,24 @@
             "vegan": "Vegan",
             "spicy": "Spicy"
         },
-        "addToCart": "Add to Cart"
+        "ingredients": "Ingredients",
+        "backToSets": "Back to sets",
+        "edit": "Edit",
+        "addToCart": "Add to cart",
+        "notFound": "Set not found",
+        "noDescription": "No description available"
+
+    },
+    "units": {
+        "kcal": "kcal",
+        "gram": "g",
+        "protein": "P",
+        "fats": "F",
+        "carbs": "C"
+    },
+    "tags": {
+        "hit": "Hit",
+        "new": "New"
     },
     "catalog": {
         "title": "Constructor",
