@@ -9,7 +9,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import delete
 from app.database import async_session_maker
 from app.models import Ingredient, BowlSet
-
+from app.models import User
+from app.core.security import hash_password
+from sqlalchemy import select
 # ============================================================
 # ИНГРЕДИЕНТЫ (все из мок-данных с переводами)
 # ============================================================
@@ -367,12 +369,29 @@ async def seed_bowl_sets(session: AsyncSession):
     await session.commit()
     print(f"✅ Added {len(all_sets)} bowl sets ({len(BASE_SETS)} base + {len(all_sets) - len(BASE_SETS)} generated)")
 
+async def seed_admin(session: AsyncSession):
+    """Создает администратора по умолчанию, если его нет"""
+    existing = await session.execute(select(User).where(User.email == "admin@bowly.ru"))
+    if existing.scalar_one_or_none():
+        print("⚠️ Admin already exists")
+        return
+    
+    admin = User(
+        email="admin@bowly.ru",
+        hashed_password=hash_password("admin123"),
+        name="Admin",
+        role="admin",
+    )
+    session.add(admin)
+    await session.commit()
+    print("👑 Admin created: admin@bowly.ru / admin123")
 async def main():
     print("🚀 Starting database seeding...")
     async with async_session_maker() as session:
         await clear_tables(session)
         await seed_ingredients(session)
         await seed_bowl_sets(session)
+        await seed_admin(session) 
     print("🎉 Seeding completed successfully!")
 
 if __name__ == "__main__":

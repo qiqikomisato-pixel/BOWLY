@@ -1,5 +1,5 @@
 from sqlalchemy import String, Integer, Boolean, Enum as SqlEnum
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship 
 from app.database import Base
 import enum
 
@@ -32,3 +32,6 @@ class User(Base):
     token_version: Mapped[int] = mapped_column(Integer, default=0, nullable=False) # Для logout со всех устройств
     
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Связи с рецептами и заказами
+    recipes = relationship("Recipe", back_populates="user", cascade="all, delete-orphan")
+    orders = relationship("Order", back_populates="user", cascade="all, delete-orphan")

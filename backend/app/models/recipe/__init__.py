@@ -1,0 +1,1 @@
+from app.models.recipe.recipe import Recipe
