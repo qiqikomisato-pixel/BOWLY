@@ -1,6 +1,8 @@
 {
     "common": {
-        "loading": "Loading..."
+      "cancel": "Cancel",
+      "loading": "Loading...",
+      "save": "Save"
     },
     "header": {
         "logo": "BOWLY 🥗",
@@ -56,11 +58,12 @@
 
     },
     "units": {
-        "kcal": "kcal",
-        "gram": "g",
-        "protein": "P",
-        "fats": "F",
-        "carbs": "C"
+      "rub": "₽",
+      "gram": "g",
+      "kcal": "kcal",
+      "protein": "Protein",
+      "fats": "Fats",
+      "carbs": "Carbs"
     },
     "tags": {
         "hit": "Hit",
@@ -87,7 +90,14 @@
         "title": "My Bowl",
         "subtitle": "Your perfect meal is ready!",
         "edit": "✏️ Edit",
-        "addToCart": "🛒 Add to Cart"
+        "addToCart": "🛒 Add to Cart",
+        "empty": "Your bowl is empty. Build it in the constructor!",
+        "goToCatalog": "Go to constructor",
+        "ingredients": "ingredients",
+        "nameYourBowl": "Name your bowl",
+        "bowlNamePlaceholder": "e.g., My favorite bowl",
+        "saving": "Saving...",
+        "confirmAdd": "Add to cart"
     },
     "cart": {
         "title": "Cart",
@@ -136,7 +146,16 @@
             "cooking": "Cooking",
             "delivering": "Delivering",
             "delivered": "Delivered"
-        }
+        },
+        "notFilled": "Not filled",
+        "itemsCount": "items",
+        "loading": "Loading...",
+        "saving": "Saving...",
+        "save": "Save",
+        "cancel": "Cancel",
+        "roleAdmin": "Administrator",
+        "roleUser": "User",
+        "addressPlaceholder": "Street, building, apartment"
     },
     "phone": "Phone",
     "address": "Address",

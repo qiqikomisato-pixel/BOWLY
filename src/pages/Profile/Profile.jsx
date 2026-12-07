@@ -1,30 +1,56 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
+import { 
+  useGetRecipesQuery, 
+  useGetOrdersQuery, 
+  useUpdateProfileMutation,
+  useGetMeQuery 
+} from '../../api/api'
+import { setCredentials } from '../../store/slices/authSlice'
 import pageStyles from '../../styles/page.module.css'
 import styles from './Profile.module.css'
 
 export default function Profile() {
   const { t } = useTranslation()
+  const dispatch = useDispatch()
   const [activeTab, setActiveTab] = useState('data')
 
-  // Берём пользователя из Redux — там он уже есть после логина
-  const user = useSelector(state => state.auth.user)
+  // Получаем свежие данные пользователя
+  const { data: currentUser } = useGetMeQuery()
+  
+  // Получаем рецепты и заказы (автоматически подставят токен)
+  const { data: recipes = [], isLoading: recipesLoading } = useGetRecipesQuery()
+  const { data: orders = [], isLoading: ordersLoading } = useGetOrdersQuery()
 
-  // Временный mock для заказов/рецептов — заменим, когда сделаем Orders API
-  const orders = [
-    { id: 1, date: '10.08.2026', total: 870, status: 'delivered', items: 2 },
-    { id: 2, date: '05.08.2026', total: 450, status: 'cooking', items: 1 },
-    { id: 3, date: '28.07.2026', total: 1340, status: 'delivered', items: 3 },
-  ]
+  // Мутация для обновления профиля
+  const [updateProfile, { isLoading: isUpdating }] = useUpdateProfileMutation()
 
-  const recipes = [
-    { id: 1, name: t('profile.mockRecipes.love'), ingredients: t('profile.mockRecipes.loveIng'), date: '12.08.2026' },
-    { id: 2, name: t('profile.mockRecipes.spicy'), ingredients: t('profile.mockRecipes.spicyIng'), date: '08.08.2026' },
-  ]
+  // Состояние для редактирования
+  const [isEditing, setIsEditing] = useState(false)
+  const [editData, setEditData] = useState({ name: '', phone: '', address: '' })
 
-  // Статус храним как КЛЮЧ ('delivered'), а переводим в рантайме —
-  // иначе при смене языка map-классы перестанут находиться
+  // Обновляем форму редактирования, когда приходят данные пользователя
+  useEffect(() => {
+    if (currentUser) {
+      setEditData({
+        name: currentUser.name || '',
+        phone: currentUser.phone || '',
+        address: currentUser.address || '',
+      })
+    }
+  }, [currentUser])
+
+  const handleSaveProfile = async () => {
+    try {
+      const updatedUser = await updateProfile(editData).unwrap()
+      dispatch(setCredentials({ user: updatedUser })) // Обновляем Redux
+      setIsEditing(false)
+    } catch (err) {
+      console.error('Failed to update profile:', err)
+    }
+  }
+
   const getStatusClass = (statusKey) => {
     const map = {
       delivered: styles.statusDelivered,
@@ -41,19 +67,19 @@ export default function Profile() {
       <p className={pageStyles.subtitle}>{t('profile.subtitle')}</p>
 
       <div className={styles.tabs}>
-        <button
+        <button 
           className={`${styles.tab} ${activeTab === 'data' ? styles.activeTab : ''}`}
           onClick={() => setActiveTab('data')}
         >
           {t('profile.tabs.data')}
         </button>
-        <button
+        <button 
           className={`${styles.tab} ${activeTab === 'orders' ? styles.activeTab : ''}`}
           onClick={() => setActiveTab('orders')}
         >
           {t('profile.tabs.orders')}
         </button>
-        <button
+        <button 
           className={`${styles.tab} ${activeTab === 'recipes' ? styles.activeTab : ''}`}
           onClick={() => setActiveTab('recipes')}
         >
@@ -62,46 +88,96 @@ export default function Profile() {
       </div>
 
       <div className={styles.tabContent}>
+        {/* ВКЛАДКА: ДАННЫЕ ПОЛЬЗОВАТЕЛЯ */}
         {activeTab === 'data' && (
           <div className={styles.dataTab}>
             <div className={styles.field}>
               <label>{t('profile.name')}</label>
-              <input type="text" value={user?.name || ''} readOnly />
+              {isEditing ? (
+                <input 
+                  type="text" 
+                  value={editData.name} 
+                  onChange={(e) => setEditData({...editData, name: e.target.value})} 
+                />
+              ) : (
+                <input type="text" value={currentUser?.name || ''} readOnly />
+              )}
             </div>
+            
             <div className={styles.field}>
               <label>{t('profile.email')}</label>
-              <input type="email" value={user?.email || ''} readOnly />
+              <input type="email" value={currentUser?.email || ''} readOnly disabled />
             </div>
+
             <div className={styles.field}>
               <label>{t('profile.phone')}</label>
-              <input type="tel" value={user?.phone || t('profile.notFilled')} readOnly />
+              {isEditing ? (
+                <input 
+                  type="tel" 
+                  value={editData.phone} 
+                  onChange={(e) => setEditData({...editData, phone: e.target.value})} 
+                  placeholder="+7..."
+                />
+              ) : (
+                <input type="tel" value={currentUser?.phone || t('profile.notFilled')} readOnly />
+              )}
             </div>
+
             <div className={styles.field}>
               <label>{t('profile.address')}</label>
-              <input type="text" value={user?.address || t('profile.notFilled')} readOnly />
+              {isEditing ? (
+                <input 
+                  type="text" 
+                  value={editData.address} 
+                  onChange={(e) => setEditData({...editData, address: e.target.value})} 
+                  placeholder={t('profile.addressPlaceholder')}
+                />
+              ) : (
+                <input type="text" value={currentUser?.address || t('profile.notFilled')} readOnly />
+              )}
             </div>
+
             <div className={styles.field}>
               <label>{t('profile.role')}</label>
-              <input type="text" value={user?.role || ''} readOnly />
+              <input type="text" value={currentUser?.role === 'admin' ? t('profile.roleAdmin') : t('profile.roleUser')} readOnly />
             </div>
-            <button className={styles.editBtn}>{t('profile.edit')}</button>
+
+            <div className={styles.actions}>
+              {isEditing ? (
+                <>
+                  <button className={styles.saveBtn} onClick={handleSaveProfile} disabled={isUpdating}>
+                    {isUpdating ? t('profile.saving') : t('profile.save')}
+                  </button>
+                  <button className={styles.cancelBtn} onClick={() => setIsEditing(false)}>
+                    {t('profile.cancel')}
+                  </button>
+                </>
+              ) : (
+                <button className={styles.editBtn} onClick={() => setIsEditing(true)}>
+                  {t('profile.edit')}
+                </button>
+              )}
+            </div>
           </div>
         )}
 
+        {/* ВКЛАДКА: ЗАКАЗЫ */}
         {activeTab === 'orders' && (
           <div className={styles.ordersTab}>
-            {orders.length === 0 ? (
+            {ordersLoading ? (
+              <p>{t('profile.loading')}</p>
+            ) : orders.length === 0 ? (
               <p className={styles.emptyText}>{t('profile.noOrders')}</p>
             ) : (
               orders.map(order => (
                 <div key={order.id} className={styles.orderCard}>
                   <div className={styles.orderHeader}>
-                    <span className={styles.orderId}>{t('profile.order')}{order.id}</span>
-                    <span className={styles.orderDate}>{order.date}</span>
+                    <span className={styles.orderId}>#{order.id}</span>
+                    <span className={styles.orderDate}>{new Date(order.created_at).toLocaleDateString('ru-RU')}</span>
                   </div>
                   <div className={styles.orderDetails}>
-                    <span>{order.items} {t('profile.itemsCount')}</span>
-                    <span className={styles.orderTotal}>{order.total} {t('units.rub')}</span>
+                    <span>{order.items.length} {t('profile.itemsCount')}</span>
+                    <span className={styles.orderTotal}>{order.total_price} {t('units.rub')}</span>
                   </div>
                   <span className={`${styles.orderStatus} ${getStatusClass(order.status)}`}>
                     {t(`profile.statuses.${order.status}`)}
@@ -112,16 +188,23 @@ export default function Profile() {
           </div>
         )}
 
+        {/* ВКЛАДКА: РЕЦЕПТЫ */}
         {activeTab === 'recipes' && (
           <div className={styles.recipesTab}>
-            {recipes.length === 0 ? (
+            {recipesLoading ? (
+              <p>{t('profile.loading')}</p>
+            ) : recipes.length === 0 ? (
               <p className={styles.emptyText}>{t('profile.noRecipes')}</p>
             ) : (
               recipes.map(recipe => (
                 <div key={recipe.id} className={styles.recipeCard}>
                   <h3 className={styles.recipeName}>{recipe.name}</h3>
-                  <p className={styles.recipeIngredients}>{recipe.ingredients}</p>
-                  <span className={styles.recipeDate}>{recipe.date}</span>
+                  <p className={styles.recipeDetails}>
+                    {recipe.total_calories} kcal · {recipe.total_price} {t('units.rub')}
+                  </p>
+                  <span className={styles.recipeDate}>
+                    {new Date(recipe.created_at).toLocaleDateString('ru-RU')}
+                  </span>
                 </div>
               ))
             )}

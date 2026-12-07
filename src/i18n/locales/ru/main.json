@@ -1,6 +1,8 @@
 {
     "common": {
-        "loading": "Loading..."
+      "cancel": "Отмена",
+      "loading": "Загрузка...",
+      "save": "Сохранить"
     },
     "header": {
         "logo": "BOWLY 🥗",
@@ -56,11 +58,12 @@
         "noDescription": "Описание отсутствует"
     },
     "units": {
-        "gram": "г",
-        "kcal": "ккал",
-        "fats": "Ж",
-        "protein": "Б",
-        "carbs": "У"
+      "rub": "₽",
+      "gram": "г",
+      "kcal": "ккал",
+      "protein": "Белки",
+      "fats": "Жиры",
+      "carbs": "Углеводы"
     },
     "tags": {
         "hit": "Хит",
@@ -87,7 +90,14 @@
         "title": "Мой боул",
         "subtitle": "Твой идеальный обед готов!",
         "edit": "✏️ Редактировать",
-        "addToCart": "🛒 Добавить в корзину"
+        "addToCart": "🛒 Добавить в корзину",
+        "empty": "Ваш боул пуст. Соберите его в конструкторе!",
+        "goToCatalog": "Перейти в конструктор",
+        "ingredients": "ингредиентов",
+        "nameYourBowl": "Назови свой боул",
+        "bowlNamePlaceholder": "Например: Мой любимый боул",
+        "saving": "Сохранение...",
+        "confirmAdd": "Добавить в корзину"
     },
     "cart": {
         "title": "Корзина",
@@ -136,7 +146,16 @@
             "cooking": "Готовится",
             "delivering": "В пути",
             "delivered": "Доставлен"
-        }
+        },
+        "notFilled": "Не заполнено",
+        "itemsCount": "позиций",
+        "loading": "Загрузка...",
+        "saving": "Сохранение...",
+        "save": "Сохранить",
+        "cancel": "Отмена",
+        "roleAdmin": "Администратор",
+        "roleUser": "Пользователь",
+        "addressPlaceholder": "Улица, дом, квартира"
     },
     "phone": "Телефон",
     "address": "Адрес",

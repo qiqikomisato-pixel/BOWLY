@@ -130,8 +130,8 @@ export default function Header() {
             <button onClick={toggleLanguage} className={styles.mobileLangBtn}>
               {i18n.language === 'ru' ? '🇬🇧 EN' : '🇷🇺 RU'}
             </button>
-            <button onClick={toggleTheme} className={styles.mobileThemeBtn}>
-              {isDark ? '☀️ Светлая' : '🌙 Тёмная'}
+            <button onClick={toggleTheme} className={styles.mobileThemeBtn} aria-label="Toggle theme">
+              {isDark ? '☀️' : '🌙'}
             </button>
             {isAuthenticated ? (
               <button onClick={handleLogout} className={styles.mobileLogoutBtn}>
