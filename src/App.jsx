@@ -26,7 +26,6 @@ function App() {
           <Route path="catalog" element={<Catalog />} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
-          
           <Route path="cart" element={<Cart />} />
           
           {/* Приватные страницы (только для авторизованных) */}
@@ -48,8 +47,9 @@ function App() {
             </ProtectedRoute>
           } />
           
+          {/* Админка — только для роли admin */}
           <Route path="admin" element={
-            <ProtectedRoute>
+            <ProtectedRoute requireAdmin>
               <Admin />
             </ProtectedRoute>
           } />

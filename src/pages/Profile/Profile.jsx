@@ -1,43 +1,38 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
 import pageStyles from '../../styles/page.module.css'
 import styles from './Profile.module.css'
 
 export default function Profile() {
-  const navigate = useNavigate()
   const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState('data')
-  const [user, setUser] = useState({ name: '', email: '' })
 
-  useEffect(() => {
-    const saved = localStorage.getItem('user')
-    if (saved) {
-      setUser(JSON.parse(saved))
-    } else {
-      navigate('/login')
-    }
-  }, [navigate])
+  // Берём пользователя из Redux — там он уже есть после логина
+  const user = useSelector(state => state.auth.user)
 
+  // Временный mock для заказов/рецептов — заменим, когда сделаем Orders API
   const orders = [
-    { id: 1, date: '10.08.2026', total: 870, status: t('profile.statuses.delivered'), items: 2 },
-    { id: 2, date: '05.08.2026', total: 450, status: t('profile.statuses.cooking'), items: 1 },
-    { id: 3, date: '28.07.2026', total: 1340, status: t('profile.statuses.delivered'), items: 3 },
+    { id: 1, date: '10.08.2026', total: 870, status: 'delivered', items: 2 },
+    { id: 2, date: '05.08.2026', total: 450, status: 'cooking', items: 1 },
+    { id: 3, date: '28.07.2026', total: 1340, status: 'delivered', items: 3 },
   ]
 
   const recipes = [
-    { id: 1, name: 'Мой любимый боул', ingredients: 'Рис, курица, авокадо, соус песто', date: '12.08.2026' },
-    { id: 2, name: 'Острый с креветками', ingredients: 'Лапша, креветки, перец, соус том ям', date: '08.08.2026' },
+    { id: 1, name: t('profile.mockRecipes.love'), ingredients: t('profile.mockRecipes.loveIng'), date: '12.08.2026' },
+    { id: 2, name: t('profile.mockRecipes.spicy'), ingredients: t('profile.mockRecipes.spicyIng'), date: '08.08.2026' },
   ]
 
-  const getStatusClass = (status) => {
+  // Статус храним как КЛЮЧ ('delivered'), а переводим в рантайме —
+  // иначе при смене языка map-классы перестанут находиться
+  const getStatusClass = (statusKey) => {
     const map = {
-      [t('profile.statuses.delivered')]: styles.statusDelivered,
-      [t('profile.statuses.cooking')]: styles.statusCooking,
-      [t('profile.statuses.delivering')]: styles.statusDelivering,
-      [t('profile.statuses.pending')]: styles.statusPending,
+      delivered: styles.statusDelivered,
+      cooking: styles.statusCooking,
+      delivering: styles.statusDelivering,
+      pending: styles.statusPending,
     }
-    return map[status] || styles.statusPending
+    return map[statusKey] || styles.statusPending
   }
 
   return (
@@ -46,19 +41,19 @@ export default function Profile() {
       <p className={pageStyles.subtitle}>{t('profile.subtitle')}</p>
 
       <div className={styles.tabs}>
-        <button 
+        <button
           className={`${styles.tab} ${activeTab === 'data' ? styles.activeTab : ''}`}
           onClick={() => setActiveTab('data')}
         >
           {t('profile.tabs.data')}
         </button>
-        <button 
+        <button
           className={`${styles.tab} ${activeTab === 'orders' ? styles.activeTab : ''}`}
           onClick={() => setActiveTab('orders')}
         >
           {t('profile.tabs.orders')}
         </button>
-        <button 
+        <button
           className={`${styles.tab} ${activeTab === 'recipes' ? styles.activeTab : ''}`}
           onClick={() => setActiveTab('recipes')}
         >
@@ -71,11 +66,23 @@ export default function Profile() {
           <div className={styles.dataTab}>
             <div className={styles.field}>
               <label>{t('profile.name')}</label>
-              <input type="text" value={user.name || ''} readOnly />
+              <input type="text" value={user?.name || ''} readOnly />
             </div>
             <div className={styles.field}>
               <label>{t('profile.email')}</label>
-              <input type="email" value={user.email || ''} readOnly />
+              <input type="email" value={user?.email || ''} readOnly />
+            </div>
+            <div className={styles.field}>
+              <label>{t('profile.phone')}</label>
+              <input type="tel" value={user?.phone || t('profile.notFilled')} readOnly />
+            </div>
+            <div className={styles.field}>
+              <label>{t('profile.address')}</label>
+              <input type="text" value={user?.address || t('profile.notFilled')} readOnly />
+            </div>
+            <div className={styles.field}>
+              <label>{t('profile.role')}</label>
+              <input type="text" value={user?.role || ''} readOnly />
             </div>
             <button className={styles.editBtn}>{t('profile.edit')}</button>
           </div>
@@ -93,11 +100,11 @@ export default function Profile() {
                     <span className={styles.orderDate}>{order.date}</span>
                   </div>
                   <div className={styles.orderDetails}>
-                    <span>{order.items} товара</span>
-                    <span className={styles.orderTotal}>{order.total} ₽</span>
+                    <span>{order.items} {t('profile.itemsCount')}</span>
+                    <span className={styles.orderTotal}>{order.total} {t('units.rub')}</span>
                   </div>
                   <span className={`${styles.orderStatus} ${getStatusClass(order.status)}`}>
-                    {order.status}
+                    {t(`profile.statuses.${order.status}`)}
                   </span>
                 </div>
               ))

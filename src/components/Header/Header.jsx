@@ -2,13 +2,15 @@ import { useState, useRef, useEffect } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-import { logout } from '../../store/slices/authSlice'
+import { useLogoutMutation } from '../../api/api'
+import { clearCredentials } from '../../store/slices/authSlice'
 import styles from './Header.module.css'
 
 export default function Header() {
   const navigate = useNavigate()
   const location = useLocation()
   const { t, i18n } = useTranslation()
+  const dispatch = useDispatch()
 
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isDark, setIsDark] = useState(() => {
@@ -18,11 +20,10 @@ export default function Header() {
   const burgerRef = useRef(null)
 
   const cartCount = useSelector(state => state.cart.totalCount)
+  const { isAuthenticated, user } = useSelector(state => state.auth)
+  const [logoutMutation] = useLogoutMutation()
 
-  const dispatch = useDispatch()
-  const isAuth = useSelector(state => state.auth.isAuth)
-  const isAdmin = useSelector(state => state.auth.isAdmin)
-  const isOperator = useSelector(state => state.auth.isOperator)
+  const isAdmin = user?.role === 'admin'
 
   const closeMenu = () => {
     setIsMenuOpen(false)
@@ -45,10 +46,18 @@ export default function Header() {
     localStorage.setItem('language', newLang)
   }
 
-  const handleLogout = () => {
-    dispatch(logout())
-    navigate('/')
-    closeMenu()
+  const handleLogout = async () => {
+    try {
+      // Отправляем запрос на бэкенд (false = обычный выход, не со всех устройств)
+      await logoutMutation(false).unwrap()
+    } catch (e) {
+      console.error('Logout error:', e)
+    } finally {
+      // Очищаем Redux и localStorage
+      dispatch(clearCredentials())
+      navigate('/')
+      closeMenu()
+    }
   }
 
   useEffect(() => {
@@ -124,7 +133,7 @@ export default function Header() {
             <button onClick={toggleTheme} className={styles.mobileThemeBtn}>
               {isDark ? '☀️ Светлая' : '🌙 Тёмная'}
             </button>
-            {isAuth ? (
+            {isAuthenticated ? (
               <button onClick={handleLogout} className={styles.mobileLogoutBtn}>
                 {t('header.logout')}
               </button>
@@ -152,7 +161,7 @@ export default function Header() {
             {isDark ? '☀️' : '🌙'}
           </button>
 
-          {isAuth ? (
+          {isAuthenticated ? (
             <button onClick={handleLogout} className={styles.authBtn}>
               {t('header.logout')}
             </button>

@@ -1,10 +1,13 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useDispatch, useSelector } from 'react-redux'
-import { login, clearError } from '../../store/slices/authSlice'
+import { useDispatch } from 'react-redux'
+import { useLoginMutation, useGetMeQuery } from '../../api/api'
+import { setCredentials } from '../../store/slices/authSlice'
 import pageStyles from '../../styles/page.module.css'
 import styles from './Auth.module.css'
+
+const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
 export default function Login() {
   const navigate = useNavigate()
@@ -14,46 +17,50 @@ export default function Login() {
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
 
-  const { isLoading, error: authError } = useSelector(state => state.auth)
+  const [loginMutation, { isLoading, error }] = useLoginMutation()
 
-  const from = location.state?.from?.pathname || '/'
-
-  useEffect(() => {
-    if (authError) {
-      setError(t(`errors.${authError}`))
-    }
-  }, [authError, t])
-
-  useEffect(() => {
-    return () => {
-      dispatch(clearError())
-    }
-  }, [dispatch])
+  const from = location.state?.from?.pathname || '/profile'
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setError('')
-    dispatch(clearError())
 
-    if (!email || !password) {
-      setError(t('errors.validation.required'))
-      return
-    }
-
-    if (!isValidEmail(email)) {
-      setError(t('errors.validation.invalid_email'))
-      return
-    }
+    if (!email || !password) return
+    if (!isValidEmail(email)) return
 
     try {
-      await dispatch(login({ email, password })).unwrap()
+      // 1. Логин
+      const result = await loginMutation({ email, password }).unwrap()
+
+      // 2. Сохраняем токены
+      localStorage.setItem('accessToken', result.access_token)
+      localStorage.setItem('refreshToken', result.refresh_token)
+
+      // 3. Получаем данные пользователя через RTK Query (токен уже в заголовках)
+      const meResponse = await fetch('http://localhost:8000/api/auth/me', {
+        headers: {
+          'Authorization': `Bearer ${result.access_token}`,
+          'Content-Type': 'application/json',
+        },
+      })
+      
+      if (!meResponse.ok) {
+        throw new Error('Failed to fetch user data')
+      }
+      
+      const user = await meResponse.json()
+
+      // 4. Записываем в Redux
+      dispatch(setCredentials({ user }))
+      console.log('✅ Login: setCredentials dispatched', user)
+      // 5. Редирект
       navigate(from, { replace: true })
     } catch (err) {
-      // ошибка уже в state.auth.error — компонент покажет
+      console.error('Login failed:', err)
     }
   }
+
+  const errorMessage = error?.data?.detail || ''
 
   return (
     <div className={pageStyles.container}>
@@ -61,15 +68,16 @@ export default function Login() {
         <h1 className={pageStyles.title}>{t('auth.login')}</h1>
         <p className={pageStyles.subtitle}>{t('auth.loginSubtitle')}</p>
 
-        <form onSubmit={handleSubmit} className={styles.form} autoComplete="off" >
+        <form onSubmit={handleSubmit} className={styles.form} autoComplete="off">
           <div className={styles.field}>
             <label>{t('auth.email')}</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="example@mail.ru"
+              placeholder={t('placeholder.email')}
               required
+              disabled={isLoading}
             />
           </div>
 
@@ -79,23 +87,25 @@ export default function Login() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              placeholder={t('placeholder.password')}
               required
+              disabled={isLoading}
             />
           </div>
 
-          {error && <p className={styles.error}>{error}</p>}
+          {errorMessage && <p className={styles.error}>{errorMessage}</p>}
 
           <button
             type="submit"
             className={styles.submitBtn}
             disabled={isLoading}
           >
-            {isLoading ? 'Вход...' : t('auth.login')}
+            {isLoading ? t('auth.loginLoading') : t('auth.login')}
           </button>
 
           <p className={styles.switch}>
-            {t('auth.noAccount')} <Link to="/register">{t('auth.registerLink')}</Link>
+            {t('auth.noAccount')}{' '}
+            <Link to="/register">{t('auth.registerLink')}</Link>
           </p>
         </form>
       </div>

@@ -138,6 +138,17 @@
             "delivered": "Delivered"
         }
     },
+    "phone": "Phone",
+    "address": "Address",
+    "role": "Role",
+    "notFilled": "Not filled",
+    "itemsCount": "items",
+    "mockRecipes": {
+      "love": "My favorite bowl",
+      "loveIng": "Rice, chicken, avocado, pesto sauce",
+      "spicy": "Spicy with shrimp",
+      "spicyIng": "Noodles, shrimp, pepper, tom yum sauce"
+    },
     "admin": {
         "title": "Admin Panel",
         "subtitle": "Manage your store",
