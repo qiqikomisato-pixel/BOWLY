@@ -1,0 +1,288 @@
+/* === НАВИГАЦИЯ НАЗАД === */
+.backWrap {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 24px;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 50px;
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 15px;
+  transition: all 0.2s ease;
+}
+
+.backLink:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* === СЕТКА ДЕТАЛЕЙ === */
+.detailGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.imageWrapper {
+  background: var(--bg-card);
+  border-radius: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  box-shadow: 0px 20px 40px rgba(74, 55, 40, 0.08);
+}
+
+.emoji {
+  font-size: 140px;
+}
+
+/* === ИНФОРМАЦИЯ О БОУЛЕ === */
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.title {
+  font-family: 'Abril Fatface', cursive;
+  font-size: 36px;
+  color: var(--color-title);
+  margin: 0;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  line-height: 1.2;
+}
+
+.title:hover {
+  opacity: 0.7;
+}
+
+/* === РЕДАКТИРОВАНИЕ ИМЕНИ === */
+.editNameBlock {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.nameInput {
+  flex: 1;
+  padding: 12px 16px;
+  font-size: 24px;
+  font-family: 'Abril Fatface', cursive;
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--color-text);
+}
+
+.nameInput:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.saveBtn {
+  padding: 12px 20px;
+  background: var(--accent);
+  color: var(--color-title);
+  border: none;
+  border-radius: 12px;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.saveBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.saveBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* === ОШИБКА ПЕРЕИМЕНОВАНИЯ === */
+.renameError {
+  color: var(--color-error, #E8A598);
+  font-size: 14px;
+  margin-top: 8px;
+  text-align: center;
+}
+
+/* === БЖУ === */
+.bjuBlock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: var(--bg-card);
+  padding: 16px 24px;
+  border-radius: 50px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/* === ОПИСАНИЕ === */
+.description {
+  font-size: 16px;
+  color: var(--color-text);
+  line-height: 1.6;
+  margin-bottom: 32px;
+}
+
+/* === ИНГРЕДИЕНТЫ === */
+.ingredientsBlock h3 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-title);
+  margin-bottom: 16px;
+}
+
+.ingredientsList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ingredientItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--color-text);
+}
+
+.ingredientItem:last-child {
+  border-bottom: none;
+}
+
+.checkIcon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* === ДЕЙСТВИЯ (ЦЕНА + КНОПКИ) === */
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border-color);
+}
+
+.price {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--color-price);
+}
+
+.buttons {
+  display: flex;
+  gap: 16px;
+}
+
+/* === КНОПКИ === */
+.btnPrimary,
+.btnSecondary {
+  padding: 14px 28px;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.btnPrimary {
+  background: var(--accent);
+  color: var(--color-title);
+}
+
+.btnPrimary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(253, 179, 154, 0.35);
+}
+
+.btnSecondary {
+  background: transparent;
+  color: var(--color-text);
+  border: 1px solid var(--border-color);
+}
+
+.btnSecondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* === МОБИЛЬНАЯ АДАПТАЦИЯ === */
+@media (max-width: 768px) {
+  .detailGrid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .imageWrapper {
+    min-height: 240px;
+    border-radius: 24px;
+  }
+
+  .emoji {
+    font-size: 90px;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btnPrimary,
+  .btnSecondary {
+    width: 100%;
+  }
+    .editNameBlock {
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .nameInput {
+    font-size: 20px;
+    padding: 12px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .saveBtn {
+    width: 100%;
+    padding: 12px;
+    font-size: 18px;
+  }
+
+  .renameError {
+    font-size: 13px;
+    text-align: center;
+    margin-top: 8px;
+  }
+}

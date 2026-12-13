@@ -1,23 +1,30 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
+import { useGetMeQuery } from '../api/api'
 
 export default function ProtectedRoute({ children, requireAdmin = false }) {
-  const authState = useSelector(state => state.auth)
-  console.log('🔐 ProtectedRoute render:', authState) // <-- ДОБАВЬ
-  
-  const { isAuthenticated, user } = authState
+  const { isAuthenticated } = useSelector(state => state.auth)
   const location = useLocation()
 
+  // Получаем данные пользователя через API
+  const { data: user, isLoading } = useGetMeQuery(undefined, {
+    skip: !isAuthenticated,
+  })
+
+  // Пока данные загружаются — ничего не рендерим
+  if (isLoading) {
+    return null
+  }
+
+  // Если не авторизован — редирект на логин
   if (!isAuthenticated) {
-    console.log('🚫 Redirecting to login') // <-- ДОБАВЬ
     return <Navigate to="/login" state={{ from: location }} replace />
   }
 
-  if (requireAdmin && user?.role !== 'admin') {
-    console.log('🚫 Redirecting to home (not admin)') // <-- ДОБАВЬ
+  // Если требуется админ — проверяем роль (нечувствительно к регистру)
+  if (requireAdmin && user?.role?.toLowerCase() !== 'admin') {
     return <Navigate to="/" replace />
   }
 
-  console.log('✅ Access granted') // <-- ДОБАВЬ
   return children
 }

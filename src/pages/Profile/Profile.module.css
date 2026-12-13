@@ -165,7 +165,27 @@
   color: var(--color-text);
   padding: 40px 0;
 }
+.logoutBlock {
+  margin-top: 40px;
+  text-align: center;
+}
 
+.logoutBtn {
+  padding: 12px 32px;
+  background: transparent;
+  color: var(--color-error, #E8A598);
+  border: 2px solid var(--color-error, #E8A598);
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.logoutBtn:hover {
+  background: var(--color-error, #E8A598);
+  color: white;
+}
 @media (max-width: 600px) {
   .tabs {
     gap: 8px;

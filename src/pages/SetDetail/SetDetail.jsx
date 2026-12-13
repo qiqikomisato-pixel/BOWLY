@@ -24,13 +24,14 @@ export default function SetDetail() {
 
   const handleAddToCart = () => {
     dispatch(addItem({
-      id: Date.now().toString(),
+      id: `set-${product.id}`,
+      type: 'set',
       name: product.name,
       emoji: product.emoji,
       price: product.price,
       quantity: 1,
-      // Сохраняем уже переведенные названия ингредиентов в корзину
-      ingredients: product.ingredients.map(ing => ing.name)
+      set_id: product.id,
+      ingredients: product.ingredients.map(ing => ing.name).join(', ')
     }))
   }
 
@@ -76,7 +77,7 @@ export default function SetDetail() {
           </div>
 
           <div className={styles.actions}>
-            <span className={styles.price}>{product.price} ₽</span>
+            <span className={styles.price}>{product.price} {t('units.rub')}</span>
             <div className={styles.buttons}>
               <button onClick={handleAddToCart} className={styles.btnPrimary}>
                 {t('sets.addToCart')}

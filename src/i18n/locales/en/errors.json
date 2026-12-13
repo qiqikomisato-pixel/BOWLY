@@ -14,5 +14,6 @@
   "server": {
     "500": "Something went wrong. Please try again later",
     "network": "No connection to server"
-  }
+  },
+  "renameError": "Rename error:"
 }

@@ -10,7 +10,7 @@ from app.core.security import (
 )
 from app.schemas.auth import (
     RegisterRequest, LoginRequest, TokenPair,
-    RefreshRequest, UserResponse
+    RefreshRequest, UserResponse, UserUpdate
 )
 from app.dependencies.auth import get_current_user
 
@@ -108,4 +108,24 @@ async def logout(
 @router.get("/me", response_model=UserResponse)
 async def me(current_user: User = Depends(get_current_user)):
     """Получить данные текущего пользователя"""
+    return current_user
+
+
+@router.patch("/me", response_model=UserResponse)
+async def update_me(
+    data: UserUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Обновить данные текущего пользователя"""
+    if data.name is not None:
+        current_user.name = data.name
+    if data.phone is not None:
+        current_user.phone = data.phone
+    if data.address is not None:
+        current_user.address = data.address
+
+    await db.commit()
+    await db.refresh(current_user)
+
     return current_user

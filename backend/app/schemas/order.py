@@ -4,8 +4,9 @@ from typing import Optional, List
 
 class OrderItemCreate(BaseModel):
     type: str  # "set" или "custom"
-    set_id: Optional[str] = None
+    set_id: Optional[int] = None  
     recipe_id: Optional[int] = None
+    name: Optional[str] = None 
     quantity: int = 1
     price: float
     ingredients_snapshot: Optional[dict] = None

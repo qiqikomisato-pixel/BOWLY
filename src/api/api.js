@@ -33,10 +33,16 @@ const baseQueryWithReauth = async (args, api, extraOptions) => {
         // Повторяем исходный запрос с новым токеном
         result = await baseQuery(args, api, extraOptions)
       } else {
-        // Если refresh не сработал — чистим хранилище
+        // Если refresh не сработал — чистим хранилище и Redux
         localStorage.removeItem('accessToken')
         localStorage.removeItem('refreshToken')
+        api.dispatch({ type: 'auth/clearCredentials' })
       }
+    } else {
+      // Нет refresh токена — чистим всё
+      localStorage.removeItem('accessToken')
+      localStorage.removeItem('refreshToken')
+      api.dispatch({ type: 'auth/clearCredentials' })
     }
   }
   return result
@@ -45,7 +51,7 @@ const baseQueryWithReauth = async (args, api, extraOptions) => {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithReauth,
-  tagTypes: ['Sets', 'Ingredients', 'User', 'Recipes', 'Orders'],
+  tagTypes: ['Sets', 'Ingredients', 'User', 'Recipes', 'Orders', 'AdminOrders', 'AdminUsers'],
   endpoints: (builder) => ({
     // --- СУЩЕСТВУЮЩИЕ: СЕТЫ ---
     getSets: builder.query({
@@ -67,22 +73,29 @@ export const api = createApi({
     // --- СУЩЕСТВУЮЩИЕ: AUTH ---
     login: builder.mutation({
       query: (body) => ({ url: '/auth/login', method: 'POST', body }),
+      invalidatesTags: ['User', 'Recipes', 'Orders'],
     }),
     register: builder.mutation({
       query: (body) => ({ url: '/auth/register', method: 'POST', body }),
+      invalidatesTags: ['User', 'Recipes', 'Orders'],
     }),
     logout: builder.mutation({
       query: (allDevices = false) => ({
         url: `/auth/logout?all_devices=${allDevices}`,
         method: 'POST',
       }),
+      invalidatesTags: ['User', 'Recipes', 'Orders'],
     }),
     getMe: builder.query({
       query: () => '/auth/me',
       providesTags: ['User'],
     }),
+    updateProfile: builder.mutation({
+      query: (body) => ({ url: '/auth/me', method: 'PATCH', body }),
+      invalidatesTags: ['User'],
+    }),
 
-    // --- НОВЫЕ: РЕЦЕПТЫ ---
+    // --- РЕЦЕПТЫ ---
     getRecipes: builder.query({
       query: () => '/recipes',
       providesTags: ['Recipes'],
@@ -95,8 +108,23 @@ export const api = createApi({
       query: (id) => ({ url: `/recipes/${id}`, method: 'DELETE' }),
       invalidatesTags: ['Recipes'],
     }),
+    getRecipeById: builder.query({
+      query: (id) => `/recipes/${id}`,
+      providesTags: (result, error, id) => [{ type: 'Recipes', id }],
+    }),
+    updateRecipe: builder.mutation({
+      query: ({ id, ...body }) => ({ 
+        url: `/recipes/${id}`, 
+        method: 'PATCH', 
+        body 
+      }),
+      invalidatesTags: (result, error, arg) => [
+        { type: 'Recipes', id: arg.id },
+        'Recipes'
+      ],
+    }),
 
-    // --- НОВЫЕ: ЗАКАЗЫ ---
+    // --- ЗАКАЗЫ ---
     getOrders: builder.query({
       query: () => '/orders',
       providesTags: ['Orders'],
@@ -105,11 +133,45 @@ export const api = createApi({
       query: (body) => ({ url: '/orders', method: 'POST', body }),
       invalidatesTags: ['Orders'],
     }),
+    getOrderById: builder.query({
+      query: (id) => `/orders/${id}`,
+      providesTags: (result, error, id) => [{ type: 'Orders', id }],
+    }),
 
-    // --- НОВЫЕ: ПРОФИЛЬ ---
-    updateProfile: builder.mutation({
-      query: (body) => ({ url: '/users/me', method: 'PATCH', body }),
-      invalidatesTags: ['User'],
+    // --- АДМИН ---
+    adminDeleteUser: builder.mutation({
+      query: (userId) => ({
+        url: `/admin/users/${userId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['AdminUsers'],
+    }),
+    adminGetSets: builder.query({
+      query: () => '/admin/sets',
+      providesTags: ['Sets'],
+    }),
+    adminGetOrders: builder.query({
+      query: () => '/admin/orders',
+      providesTags: ['AdminOrders'],
+    }),
+    adminChangeOrderStatus: builder.mutation({
+      query: ({ orderId, status }) => ({
+        url: `/admin/orders/${orderId}/status`,
+        method: 'PATCH',
+        body: { status },
+      }),
+      invalidatesTags: ['AdminOrders', 'Orders'],
+    }),
+    adminGetUsers: builder.query({
+      query: () => '/admin/users',
+      providesTags: ['AdminUsers'],
+    }),
+    adminDeleteSet: builder.mutation({
+      query: (setId) => ({
+        url: `/admin/sets/${setId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Sets'],
     }),
   }),
 })
@@ -122,11 +184,19 @@ export const {
   useRegisterMutation,
   useLogoutMutation,
   useGetMeQuery,
-  // Новые хуки
   useGetRecipesQuery,
   useCreateRecipeMutation,
   useDeleteRecipeMutation,
   useGetOrdersQuery,
   useCreateOrderMutation,
+  useGetRecipeByIdQuery,
+  useUpdateRecipeMutation,
+  useGetOrderByIdQuery,
   useUpdateProfileMutation,
+  useAdminGetOrdersQuery,
+  useAdminChangeOrderStatusMutation,
+  useAdminGetUsersQuery,
+  useAdminDeleteSetMutation,
+  useAdminGetSetsQuery,
+  useAdminDeleteUserMutation,
 } = api

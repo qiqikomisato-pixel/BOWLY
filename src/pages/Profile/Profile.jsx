@@ -1,30 +1,58 @@
 import { useState, useEffect } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
 import { 
   useGetRecipesQuery, 
   useGetOrdersQuery, 
-  useUpdateProfileMutation,
-  useGetMeQuery 
+  useGetMeQuery,
+  useLogoutMutation,
+  useUpdateProfileMutation  // <-- ДОБАВЛЕНО
 } from '../../api/api'
-import { setCredentials } from '../../store/slices/authSlice'
+import { api } from '../../api/api'
+import { setCredentials, clearCredentials } from '../../store/slices/authSlice'
 import pageStyles from '../../styles/page.module.css'
 import styles from './Profile.module.css'
 
 export default function Profile() {
   const { t } = useTranslation()
   const dispatch = useDispatch()
-  const [activeTab, setActiveTab] = useState('data')
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+
+  // Читаем вкладку с приоритетом: URL-параметр > location.state > sessionStorage > 'orders'
+  const getInitialTab = () => {
+    if (searchParams.get('tab')) {
+      sessionStorage.setItem('profileTab', searchParams.get('tab'))
+      return searchParams.get('tab')
+    }
+    if (location.state?.activeTab) {
+      sessionStorage.setItem('profileTab', location.state.activeTab)
+      return location.state.activeTab
+    }
+    return sessionStorage.getItem('profileTab') || 'orders'
+  }
+
+  const [activeTab, setActiveTab] = useState(getInitialTab)
+
+  // Функция переключения вкладок с сохранением в sessionStorage
+  const handleTabChange = (tab) => {
+    setActiveTab(tab)
+    sessionStorage.setItem('profileTab', tab)
+  }
 
   // Получаем свежие данные пользователя
-  const { data: currentUser } = useGetMeQuery()
-  
+  const { data: currentUser } = useGetMeQuery(undefined, {
+    refetchOnMountOrArgChange: 30,
+  })
+
+  const [logoutMutation] = useLogoutMutation()
+  const [updateProfile, { isLoading: isUpdating }] = useUpdateProfileMutation()  // <-- ПЕРЕНЕСЕНО НАВЕРХ
+
   // Получаем рецепты и заказы (автоматически подставят токен)
   const { data: recipes = [], isLoading: recipesLoading } = useGetRecipesQuery()
   const { data: orders = [], isLoading: ordersLoading } = useGetOrdersQuery()
-
-  // Мутация для обновления профиля
-  const [updateProfile, { isLoading: isUpdating }] = useUpdateProfileMutation()
 
   // Состояние для редактирования
   const [isEditing, setIsEditing] = useState(false)
@@ -41,13 +69,29 @@ export default function Profile() {
     }
   }, [currentUser])
 
+  // Сохранение профиля
   const handleSaveProfile = async () => {
     try {
       const updatedUser = await updateProfile(editData).unwrap()
-      dispatch(setCredentials({ user: updatedUser })) // Обновляем Redux
+      dispatch(setCredentials({ user: updatedUser }))
       setIsEditing(false)
     } catch (err) {
       console.error('Failed to update profile:', err)
+    }
+  }
+
+  // Функция выхода из аккаунта
+  const handleLogout = async () => {
+    try {
+      await logoutMutation().unwrap()
+    } catch (err) {
+      console.error('Logout error:', err)
+    } finally {
+      // В любом случае очищаем всё
+      dispatch(clearCredentials())
+      dispatch(api.util.resetApiState())
+      sessionStorage.removeItem('profileTab')
+      navigate('/login')
     }
   }
 
@@ -69,19 +113,19 @@ export default function Profile() {
       <div className={styles.tabs}>
         <button 
           className={`${styles.tab} ${activeTab === 'data' ? styles.activeTab : ''}`}
-          onClick={() => setActiveTab('data')}
+          onClick={() => handleTabChange('data')}
         >
           {t('profile.tabs.data')}
         </button>
         <button 
           className={`${styles.tab} ${activeTab === 'orders' ? styles.activeTab : ''}`}
-          onClick={() => setActiveTab('orders')}
+          onClick={() => handleTabChange('orders')}
         >
           {t('profile.tabs.orders')}
         </button>
         <button 
           className={`${styles.tab} ${activeTab === 'recipes' ? styles.activeTab : ''}`}
-          onClick={() => setActiveTab('recipes')}
+          onClick={() => handleTabChange('recipes')}
         >
           {t('profile.tabs.recipes')}
         </button>
@@ -170,7 +214,12 @@ export default function Profile() {
               <p className={styles.emptyText}>{t('profile.noOrders')}</p>
             ) : (
               orders.map(order => (
-                <div key={order.id} className={styles.orderCard}>
+                <div 
+                  key={order.id} 
+                  className={styles.orderCard}
+                  onClick={() => navigate(`/order/${order.id}`)}
+                  style={{ cursor: 'pointer' }}
+                >
                   <div className={styles.orderHeader}>
                     <span className={styles.orderId}>#{order.id}</span>
                     <span className={styles.orderDate}>{new Date(order.created_at).toLocaleDateString('ru-RU')}</span>
@@ -197,10 +246,15 @@ export default function Profile() {
               <p className={styles.emptyText}>{t('profile.noRecipes')}</p>
             ) : (
               recipes.map(recipe => (
-                <div key={recipe.id} className={styles.recipeCard}>
+                <div 
+                  key={recipe.id} 
+                  className={styles.recipeCard}
+                  onClick={() => navigate(`/bowl/${recipe.id}`)}
+                  style={{ cursor: 'pointer' }}
+                >
                   <h3 className={styles.recipeName}>{recipe.name}</h3>
                   <p className={styles.recipeDetails}>
-                    {recipe.total_calories} kcal · {recipe.total_price} {t('units.rub')}
+                    {recipe.total_calories} {t('units.kcal')} · {recipe.total_price} {t('units.rub')}
                   </p>
                   <span className={styles.recipeDate}>
                     {new Date(recipe.created_at).toLocaleDateString('ru-RU')}
@@ -210,6 +264,13 @@ export default function Profile() {
             )}
           </div>
         )}
+      </div>
+
+      {/* Кнопка выхода */}
+      <div className={styles.logoutBlock}>
+        <button className={styles.logoutBtn} onClick={handleLogout}>
+          {t('profile.logout')}
+        </button>
       </div>
     </div>
   )

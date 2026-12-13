@@ -43,20 +43,21 @@ export default function Login() {
           'Content-Type': 'application/json',
         },
       })
-      
+
       if (!meResponse.ok) {
         throw new Error('Failed to fetch user data')
       }
-      
-      const user = await meResponse.json()
 
-      // 4. Записываем в Redux
+      const user = await meResponse.json()
+      console.log('🔑 ACCESS TOKEN:', result.access_token)
+      console.log('👤 USER FROM BACKEND:', user)
+        // 4. Записываем в Redux
       dispatch(setCredentials({ user }))
       console.log('✅ Login: setCredentials dispatched', user)
-      // 5. Редирект
+        // 5. Редирект
       navigate(from, { replace: true })
-    } catch (err) {
-      console.error('Login failed:', err)
+      } catch (err) {
+        console.error('Login failed:', err)
     }
   }
 

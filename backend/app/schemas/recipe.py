@@ -24,3 +24,9 @@ class RecipeResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class RecipeUpdate(BaseModel):
+    name: str | None = None
+    
+    class Config:
+        from_attributes = True

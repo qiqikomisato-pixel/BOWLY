@@ -9,18 +9,15 @@ import styles from './Sets.module.css'
 
 export default function Sets() {
   const dispatch = useDispatch()
-  const { t, i18n } = useTranslation() // <-- Добавили i18n
+  const { t, i18n } = useTranslation()
   
   const [filter, setFilter] = useState('all')
   const [page, setPage] = useState(1)
   
-  // Определяем текущий язык для API
   const lang = i18n.language === 'en' ? 'en' : 'ru'
 
-  // <-- Передали lang в запрос
   const { data, isLoading, isError } = useGetSetsQuery({ page, size: 12, category: filter, lang })
   
-  // ... остальной код без изменений ...
   const filters = [
     { id: 'all', label: t('sets.filters.all') },
     { id: 'chicken', label: t('sets.filters.chicken') },
@@ -29,7 +26,6 @@ export default function Sets() {
     { id: 'spicy', label: t('sets.filters.spicy') },
   ]
 
-  // При смене фильтра сбрасываем страницу на первую
   const handleFilterChange = (id) => {
     setFilter(id)
     setPage(1)
@@ -39,7 +35,7 @@ export default function Sets() {
     return (
       <div className={pageStyles.container}>
         <h1 className={pageStyles.title}>{t('sets.title')}</h1>
-        <p className={pageStyles.subtitle}>Загрузка...</p>
+        <p className={pageStyles.subtitle}>{t('common.loading')}</p>
       </div>
     )
   }
@@ -48,23 +44,26 @@ export default function Sets() {
     return (
       <div className={pageStyles.container}>
         <h1 className={pageStyles.title}>{t('sets.title')}</h1>
-        <p className={pageStyles.subtitle}>Ошибка загрузки данных</p>
+        <p className={pageStyles.subtitle}>{t('common.error')}</p>
       </div>
     )
   }
 
   const handleAddToCart = (e, product) => {
-    // Предотвращаем переход по ссылке, если нажали на кнопку "В корзину"
     e.preventDefault()
     e.stopPropagation()
     
     dispatch(addItem({
-      id: Date.now() + product.id,
+      id: `set-${product.id}`,  // <-- Стабильный id (без Date.now())
+      type: 'set',
       name: product.name,
       emoji: product.emoji,
       price: product.price,
       quantity: 1,
-      ingredients: product.ingredients
+      set_id: product.id,
+      ingredients: Array.isArray(product.ingredients) 
+        ? product.ingredients.map(ing => ing.name).join(', ')
+        : product.ingredients
     }))
   }
 
@@ -109,7 +108,7 @@ export default function Sets() {
               <span>🌾 {product.carbs || 0}{t('units.gram')}</span>
             </div>
             <div className={styles.setFooter}>
-              <span className={styles.setPrice}>{product.price} ₽</span>
+              <span className={styles.setPrice}>{product.price} {t('units.rub')}</span>
               <button 
                 className={styles.addBtn}
                 onClick={(e) => handleAddToCart(e, product)}
@@ -121,7 +120,6 @@ export default function Sets() {
         ))}
       </div>
 
-      {/* Блок пагинации */}
       {data && data.pages > 1 && (
         <div className={styles.pagination}>
           <button 
@@ -129,11 +127,11 @@ export default function Sets() {
             disabled={page === 1} 
             onClick={() => setPage(p => p - 1)}
           >
-            Назад
+            {t('common.back')}
           </button>
           
           <span className={styles.pageInfo}>
-            Страница {data.page} из {data.pages}
+            {t('sets.page')} {data.page} {t('sets.of')} {data.pages}
           </span>
           
           <button 
@@ -141,7 +139,7 @@ export default function Sets() {
             disabled={page === data.pages} 
             onClick={() => setPage(p => p + 1)}
           >
-            Вперед
+            {t('common.forward')}
           </button>
         </div>
       )}

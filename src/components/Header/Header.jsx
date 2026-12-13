@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-import { useLogoutMutation } from '../../api/api'
+import { useLogoutMutation, useGetMeQuery } from '../../api/api'
 import { clearCredentials } from '../../store/slices/authSlice'
 import styles from './Header.module.css'
 
@@ -20,10 +20,16 @@ export default function Header() {
   const burgerRef = useRef(null)
 
   const cartCount = useSelector(state => state.cart.totalCount)
-  const { isAuthenticated, user } = useSelector(state => state.auth)
+  const { isAuthenticated } = useSelector(state => state.auth)
   const [logoutMutation] = useLogoutMutation()
 
-  const isAdmin = user?.role === 'admin'
+  // Получаем данные пользователя через API (вместо Redux)
+  const { data: user } = useGetMeQuery(undefined, {
+    skip: !isAuthenticated,
+  })
+
+  // Проверка роли нечувствительна к регистру (ADMIN / admin)
+  const isAdmin = user?.role?.toLowerCase() === 'admin'
 
   const closeMenu = () => {
     setIsMenuOpen(false)
@@ -48,12 +54,10 @@ export default function Header() {
 
   const handleLogout = async () => {
     try {
-      // Отправляем запрос на бэкенд (false = обычный выход, не со всех устройств)
       await logoutMutation(false).unwrap()
     } catch (e) {
       console.error('Logout error:', e)
     } finally {
-      // Очищаем Redux и localStorage
       dispatch(clearCredentials())
       navigate('/')
       closeMenu()

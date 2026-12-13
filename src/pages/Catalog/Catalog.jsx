@@ -147,6 +147,7 @@ export default function Catalog() {
         <button
           onClick={() => {
             if (step === totalSteps) {
+              dispatch(setStep(1)) 
               navigate('/my-bowl')
             } else {
               nextStep()

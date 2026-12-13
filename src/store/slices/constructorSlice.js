@@ -64,7 +64,7 @@ const constructorSlice = createSlice({
     resetConstructor: (state) => {
       state.step = 1
       state.selected = {}
-      localStorage.removeItem('constructor')
+      
     },
   },
 })

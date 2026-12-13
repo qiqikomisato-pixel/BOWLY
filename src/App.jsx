@@ -12,6 +12,9 @@ import Register from './pages/Auth/Register'
 import Profile from './pages/Profile/Profile'
 import Checkout from './pages/Checkout/Checkout'
 import Admin from './pages/Admin/Admin'
+import BowlDetail from './pages/BowlDetail/BowlDetail'
+import OrderDetail from './pages/OrderDetail/OrderDetail'
+import NotFound from './pages/NotFound/NotFound'
 
 function App() {
   return (
@@ -46,7 +49,16 @@ function App() {
               <Checkout />
             </ProtectedRoute>
           } />
-          
+          <Route path="/bowl/:id" element={
+            <ProtectedRoute>
+              <BowlDetail />
+            </ProtectedRoute>
+          } />
+          <Route path="/order/:id" element={
+            <ProtectedRoute>
+              <OrderDetail />
+            </ProtectedRoute>
+          } />  
           {/* Админка — только для роли admin */}
           <Route path="admin" element={
             <ProtectedRoute requireAdmin>
@@ -55,6 +67,7 @@ function App() {
           } />
           
         </Route>
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   )

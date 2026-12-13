@@ -1,4 +1,4 @@
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException , status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
@@ -6,7 +6,7 @@ from sqlalchemy import select
 from app.database import get_db
 from app.models import User
 from app.core.security import decode_token
-
+from app.models.user import UserRole
 # Схема безопасности — токен приходит в заголовке Authorization: Bearer <token>
 security_scheme = HTTPBearer(auto_error=False)
 
@@ -43,8 +43,21 @@ async def get_current_user(
     return user
 
 
-async def require_admin(current_user: User = Depends(get_current_user)) -> User:
-    """Проверяет, что текущий пользователь — админ"""
+async def require_admin(current_user: User = Depends(get_current_user)):
+    if current_user.role not in [UserRole.ADMIN, "admin", "ADMIN"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required"
+        )
+    return current_user
+
+from fastapi import HTTPException
+
+async def require_admin(current_user: User = Depends(get_current_user)):
+    """Проверяет, что пользователь — админ"""
     if current_user.role != "admin":
-        raise HTTPException(status_code=403, detail="Admin privileges required")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required"
+        )
     return current_user

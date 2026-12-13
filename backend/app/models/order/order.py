@@ -2,6 +2,9 @@ from sqlalchemy import String, Integer, Float, DateTime, ForeignKey, JSON, Enum 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 from app.database import Base
+from sqlalchemy import String, Integer, Float, ForeignKey
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 import enum
 
 
@@ -33,7 +36,7 @@ class Order(Base):
     
     # Связи
     user = relationship("User", back_populates="orders")
-    items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
+    items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan", lazy="selectin")
 
 
 class OrderItem(Base):
@@ -46,16 +49,19 @@ class OrderItem(Base):
     type: Mapped[str] = mapped_column(String(10), nullable=False)
     
     # Если type="set"
-    set_id: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    set_id: Mapped[int | None] = mapped_column(Integer, nullable=True)  # <-- Изменили str на int
     
     # Если type="custom"
     recipe_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("recipes.id"), nullable=True)
     
+    # Название товара (добавили)
+    name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    
     quantity: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     price: Mapped[float] = mapped_column(Float, nullable=False)
     
-    # Снимок состава на момент заказа (JSON)
-    ingredients_snapshot: Mapped[dict] = mapped_column(JSON, nullable=True)
+    # Снимок состава на момент заказа (JSONB)
+    ingredients_snapshot: Mapped[dict] = mapped_column(JSONB, nullable=True)  # <-- Изменили JSON на JSONB
     
     # Связи
     order = relationship("Order", back_populates="items")

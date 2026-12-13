@@ -2,9 +2,13 @@ import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-import { setStep } from '../../store/slices/constructorSlice'
+import { setStep, resetConstructor } from '../../store/slices/constructorSlice'
 import { addItem } from '../../store/slices/cartSlice'
-import { useGetIngredientsQuery, useCreateRecipeMutation } from '../../api/api'
+import { 
+  useGetIngredientsQuery, 
+  useCreateRecipeMutation,
+  useGetRecipesQuery 
+} from '../../api/api'
 import pageStyles from '../../styles/page.module.css'
 import styles from './MyBowl.module.css'
 import { formatWeight } from '../../utils/format'
@@ -32,6 +36,7 @@ export default function MyBowl() {
   const [isSaving, setIsSaving] = useState(false)
 
   const { data: allIngredientsFlat = [], isLoading } = useGetIngredientsQuery({ lang })
+  const { data: userRecipes = [] } = useGetRecipesQuery()
   const [createRecipe] = useCreateRecipeMutation()
 
   // Группируем ингредиенты по шагам
@@ -96,8 +101,65 @@ export default function MyBowl() {
     return payload
   }
 
+
+  // Поиск существующего рецепта с точно таким же составом
+  const findExistingRecipe = (ingredientsPayload) => {
+    const payloadStr = JSON.stringify(ingredientsPayload)
+    console.log('🔍 Ищем дубликат рецепта:', payloadStr)
+    console.log('📋 Доступные рецепты:', userRecipes)
+    
+    const found = userRecipes.find(recipe => {
+      const recipeStr = JSON.stringify(recipe.ingredients)
+      console.log('🔄 Сравниваем с:', recipeStr, '→', recipeStr === payloadStr)
+      return recipeStr === payloadStr
+    })
+    
+    console.log('✅ Найден дубликат:', found)
+    return found
+  }
+
+  // Генерация уникального имени (если такое уже есть)
+  const getUniqueName = (baseName) => {
+    let finalName = baseName
+    let counter = 2
+    while (userRecipes.some(r => r.name === finalName)) {
+      finalName = `${baseName} (${counter})`
+      counter++
+    }
+    return finalName
+  }
+
   const handleAddToCartClick = () => {
     if (isEmpty) return
+
+    const ingredientsPayload = buildIngredientsPayload()
+    const existingRecipe = findExistingRecipe(ingredientsPayload)
+
+    // Если такой боул уже есть — сразу добавляем его в корзину, модалку не показываем
+    if (existingRecipe) {
+      const cartItem = {
+        id: existingRecipe.id,
+        type: 'custom',
+        name: existingRecipe.name,
+        price: existingRecipe.total_price,
+        quantity: 1,
+        recipe_id: existingRecipe.id,
+        ingredients: existingRecipe.ingredients,
+        nutrition: {
+          calories: existingRecipe.total_calories,
+          protein: existingRecipe.total_protein,
+          fats: existingRecipe.total_fats,
+          carbs: existingRecipe.total_carbs,
+        },
+        emoji: '🥗',
+      }
+      dispatch(addItem(cartItem))
+      dispatch(resetConstructor())
+      navigate('/cart')
+      return
+    }
+
+    // Иначе показываем модалку
     setShowNameModal(true)
   }
 
@@ -108,8 +170,11 @@ export default function MyBowl() {
 
       // Если залогинен — сохраняем рецепт в БД
       if (isAuthenticated) {
+        const baseName = recipeName.trim() || `Мой боул ${new Date().toLocaleDateString('ru-RU')}`
+        const uniqueName = getUniqueName(baseName)
+
         const recipePayload = {
-          name: recipeName.trim() || `Мой боул ${new Date().toLocaleDateString('ru-RU')}`,
+          name: uniqueName,
           ingredients: buildIngredientsPayload(),
           total_price: totals.price,
           total_calories: totals.calories,
@@ -145,6 +210,7 @@ export default function MyBowl() {
       }
 
       dispatch(addItem(cartItem))
+      dispatch(resetConstructor())
       setShowNameModal(false)
       setRecipeName('')
       navigate('/cart')

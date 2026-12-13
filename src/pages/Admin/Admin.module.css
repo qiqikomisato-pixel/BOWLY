@@ -43,21 +43,24 @@
 .adminHeader h2 {
   font-size: 20px;
   color: var(--color-title);
+  margin: 0;
 }
 
-.addBtn {
-  padding: 8px 20px;
-  border-radius: 50px;
-  border: none;
+.countBadge {
   background-color: var(--accent);
   color: var(--color-title);
+  padding: 4px 14px;
+  border-radius: 50px;
+  font-size: 14px;
   font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s;
 }
 
-.addBtn:hover {
-  transform: scale(1.05);
+.loading,
+.emptyText {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--color-text);
+  opacity: 0.7;
 }
 
 .tableWrapper {
@@ -76,6 +79,7 @@
   color: var(--color-title);
   border-bottom: 2px solid var(--border-color);
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .adminTable td {
@@ -86,16 +90,6 @@
 
 .adminTable tr:hover td {
   background-color: var(--bg-primary);
-}
-
-.inStock {
-  color: var(--color-price);
-  font-weight: 600;
-}
-
-.outStock {
-  color: var(--color-error);
-  font-weight: 600;
 }
 
 .editBtn {
@@ -113,6 +107,11 @@
   font-size: 18px;
   padding: 4px 8px;
   color: var(--color-error);
+  transition: transform 0.2s;
+}
+
+.deleteBtn:hover {
+  transform: scale(1.2);
 }
 
 .statusBadge {
@@ -121,6 +120,7 @@
   border-radius: 50px;
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .statusDelivered {
@@ -143,14 +143,47 @@
   color: var(--color-text);
 }
 
+.statusCancelled {
+  background-color: #E8A598;
+  color: #4A3728;
+}
+
 .statusSelect {
-  padding: 4px 8px;
+  padding: 6px 10px;
   border-radius: 8px;
   border: 1px solid var(--border-color);
   background-color: var(--bg-input);
   color: var(--color-title);
   font-size: 13px;
   cursor: pointer;
+}
+
+.roleBadge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.roleAdmin {
+  background-color: #FDB39A;
+  color: #4A3728;
+}
+
+.roleUser {
+  background-color: var(--border-color);
+  color: var(--color-text);
+}
+
+.activeYes {
+  color: #2D5A3D;
+  font-weight: 600;
+}
+
+.activeNo {
+  color: var(--color-error);
+  font-weight: 600;
 }
 
 @media (max-width: 600px) {
