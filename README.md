@@ -1,41 +1,71 @@
-# 🥗 BOWLY — Онлайн-конструктор здорового питания
+# 🥗 BOWLY
 
-**BOWLY** — это веб-приложение для заказа сбалансированных обедов (боулов). Пользователь может либо выбрать готовый сет от шеф-повара, либо собрать свой идеальный боул в пошаговом конструкторе из 5 шагов.
+**BOWLY** — онлайн-конструктор здорового питания. Собирай сбалансированные обеды (боулы) в пошаговом конструкторе из 5 шагов или выбирай готовые сеты от шеф-повара.
 
----
-
-## 🚀 Технологии
-
-### Frontend
-- **React 18** + **Vite**
-- **React Router v6** (маршрутизация)
-- **Redux Toolkit** + **RTK Query** (состояние и API)
-- **CSS Modules** (стилизация)
-- **react-i18next** (интернационализация RU/EN)
-- **Тёмная тема** (переключение через CSS-переменные)
-
-### Backend
-- **FastAPI** (Python, асинхронный REST API)
-- **PostgreSQL 16** (база данных)
-- **JWT-аутентификация** (access + refresh токены)
-- **Alembic** (миграции БД)
-
-### Инфраструктура
-- **Docker Compose** (контейнеризация)
-- **Nginx** (раздача статики в продакшене)
+<p align="center">
+  <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=white" alt="React">
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Redux-764ABC?style=for-the-badge&logo=redux&logoColor=white" alt="Redux">
+</p>
 
 ---
 
-## 📦 Установка и запуск
+## ✨ Возможности
 
-### Требования
-- Docker и Docker Compose
-- Node.js 18+ (для разработки фронтенда)
-- Python 3.11+ (для разработки бэкенда)
+| Функция | Описание |
+|---------|----------|
+| 🧩 **Конструктор боула** | 5 шагов (Основа → Белок → Овощи → Соус → Посыпка) с подсчётом БЖУ в реальном времени |
+| 🥗 **Каталог готовых сетов** | Фильтры по категориям, пагинация, детальная страница с составом |
+| 🛒 **Корзина и заказ** | Оформление заказа с выбором даты/времени доставки |
+| 👤 **Профиль пользователя** | История заказов, сохранённые рецепты, редактирование данных |
+| 👑 **Админ-панель** | Управление заказами, товарами и пользователями |
+| 🌍 **Два языка** | Русский и английский с сохранением выбора |
+| 🌙 **Тёмная тема** | Переключение в один клик с сохранением предпочтений |
+| 📱 **Адаптивность** | Корректная работа на мобильных устройствах |
 
-### Запуск через Docker (рекомендуется)
+---
 
-1. Клонируйте репозиторий:
-```bash
-git clone <url-репозитория>
-cd BOWLY
+## 🛠 Стек технологий
+
+| Слой | Технологии |
+|------|-----------|
+| **Frontend** | React 18, Vite, Redux Toolkit + RTK Query, React Router v6, CSS Modules, react-i18next |
+| **Backend** | FastAPI, SQLAlchemy 2.0, Alembic, JWT-аутентификация |
+| **База данных** | PostgreSQL 16 |
+| **Инфраструктура** | Docker Compose |
+
+---
+
+## 🚀 Быстрый запуск
+
+### 📋 Требования
+
+- [Docker](https://www.docker.com/) и Docker Compose
+- [Node.js 18+](https://nodejs.org/)
+- Git
+
+### ⚡ Установка
+
+#### Windows
+
+```cmd
+install.bat
+
+#### macOS / Linux
+
+```cmd
+chmod +x install.sh
+./install.sh
+
+Скрипт автоматически:
+Скопирует .env.dev → .env
+Установит зависимости фронтенда (npm install)
+Применит миграции базы данных (Alembic)
+Заполнит БД тестовыми данными (сиды)
+Запустит все контейнеры
+После запуска открой в браузере:
+Frontend: http://localhost:5173
+Backend API: http://localhost:8000
+Swagger-документация: http://localhost:8000/docs
