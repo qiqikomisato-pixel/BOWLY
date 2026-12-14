@@ -66,7 +66,7 @@ chmod +x install.sh
 - Применит миграции базы данных (Alembic)
 - Заполнит БД тестовыми данными (сиды)
 - Запустит все контейнеры
-- После запуска открой в браузере:
+### После запуска открой в браузере:
 - Frontend: http://localhost:5173
 - Backend API: http://localhost:8000
 - Swagger-документация: http://localhost:8000/docs
