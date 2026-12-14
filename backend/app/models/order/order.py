@@ -13,6 +13,7 @@ class OrderStatus(str, enum.Enum):
     COOKING = "cooking"
     DELIVERING = "delivering"
     DELIVERED = "delivered"
+    CANCELLED = "cancelled" 
 
 
 class Order(Base):

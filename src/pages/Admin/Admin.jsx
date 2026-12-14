@@ -163,16 +163,12 @@ export default function Admin() {
                           </span>
                         </td>
                         <td>
-                          <select
-                            value={order.status}
-                            onChange={(e) => handleChangeStatus(order.id, e.target.value)}
-                            className={styles.statusSelect}
-                          >
-                            <option value="pending">{t('profile.statuses.pending')}</option>
-                            <option value="cooking">{t('profile.statuses.cooking')}</option>
-                            <option value="delivering">{t('profile.statuses.delivering')}</option>
-                            <option value="delivered">{t('profile.statuses.delivered')}</option>
-                            <option value="cancelled">{t('profile.statuses.cancelled')}</option>
+                          <select value={order.status} onChange={(e) => handleChangeStatus(order.id, e.target.value)}>
+                            <option value="PENDING">{t('profile.statuses.pending')}</option>
+                            <option value="COOKING">{t('profile.statuses.cooking')}</option>
+                            <option value="DELIVERING">{t('profile.statuses.delivering')}</option>
+                            <option value="DELIVERED">{t('profile.statuses.delivered')}</option>
+                            <option value="CANCELLED">{t('profile.statuses.cancelled')}</option>
                           </select>
                         </td>
                       </tr>
@@ -258,7 +254,7 @@ export default function Admin() {
                       <th>{t('admin.users.role')}</th>
                       {/* <th>{t('admin.users.registered')}</th> */}
                       <th>{t('admin.users.status')}</th>
-                      <th>{t('admin.users.actions')}</th>
+
                     </tr>
                   </thead>
                   <tbody>
@@ -279,15 +275,7 @@ export default function Admin() {
                             {user.is_active ? t('admin.users.active') : t('admin.users.inactive')}
                           </span>
                         </td>
-                        <td>
-                          <button
-                            className={styles.deleteBtn}
-                            onClick={() => handleDeleteUser(user.id, user.name || user.email)}
-                            title={t('admin.users.delete')}
-                          >
-                            🗑️
-                          </button>
-                        </td>
+
                       </tr>
                     ))}
                   </tbody>

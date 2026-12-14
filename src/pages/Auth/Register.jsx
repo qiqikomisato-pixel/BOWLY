@@ -20,57 +20,53 @@ export default function Register() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [error, setError] = useState('') // <-- ДОБАВЛЕНО
 
   const [registerMutation, { isLoading: isRegistering, error: registerError }] = useRegisterMutation()
   const [loginMutation] = useLoginMutation()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    setError('') // сбрасываем ошибку
 
     // Валидация
     if (!name || !email || !password || !confirmPassword) {
+      setError(t('auth.error'))
       return
     }
     if (!isValidEmail(email)) {
+      setError(t('auth.invalidEmail') || 'Invalid email')
       return
     }
     if (password.length < 6) {
-      return // HTML minlength проверит, но на всякий случай
+      setError(t('auth.passwordTooShort') || 'Password must be at least 6 characters')
+      return
     }
     if (password !== confirmPassword) {
+      setError(t('auth.passwordMismatch')) // <-- ТЕПЕРЬ ПОКАЗЫВАЕМ ОШИБКУ
       return
     }
 
     try {
-      // 1. Регистрируем пользователя
       await registerMutation({ name, email, password }).unwrap()
-
-      // 2. Автоматически логиним (чтобы не заставлять вводить данные дважды)
       const loginResult = await loginMutation({ email, password }).unwrap()
 
-      // 3. Сохраняем токены
       localStorage.setItem('accessToken', loginResult.access_token)
       localStorage.setItem('refreshToken', loginResult.refresh_token)
 
-      // 4. Получаем данные пользователя
       const meResponse = await fetch('http://localhost:8000/api/auth/me', {
-        headers: {
-          'Authorization': `Bearer ${loginResult.access_token}`,
-        },
+        headers: { 'Authorization': `Bearer ${loginResult.access_token}` },
       })
       const user = await meResponse.json()
 
-      // 5. Записываем в Redux
       dispatch(setCredentials({ user }))
-
-      // 6. Редирект на профиль
       navigate('/profile', { replace: true })
     } catch (err) {
       console.error('Register failed:', err)
     }
   }
 
-  const errorMessage = registerError?.data?.detail || ''
+  const errorMessage = error || registerError?.data?.detail || ''
 
   return (
     <div className={pageStyles.container}>

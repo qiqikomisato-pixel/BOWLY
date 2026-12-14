@@ -18,10 +18,8 @@ export default function Catalog() {
   const lang = i18n.language === 'en' ? 'en' : 'ru'
   const totalSteps = 5
 
-  // ВАРИАНТ А: грузим ВСЕ ингредиенты сразу, без фильтра по step
   const { data: allIngredientsFlat = [], isLoading } = useGetIngredientsQuery({ lang })
 
-  // Группируем по шагам в памяти
   const allIngredients = useMemo(() => {
     const grouped = {}
     allIngredientsFlat.forEach(item => {
@@ -43,7 +41,6 @@ export default function Catalog() {
 
   const currentData = stepsData[step] || stepsData[1]
 
-  // Теперь БЖУ считается корректно — по всем шагам, а не только текущему
   const nutrition = useMemo(() => {
     const total = { calories: 0, protein: 0, fats: 0, carbs: 0 }
     Object.keys(selected).forEach(stepKey => {
@@ -115,11 +112,20 @@ export default function Catalog() {
       <div className={styles.stepContent}>
         <h2 className={styles.stepTitle}>{currentData.title}</h2>
         <p className={styles.stepDescription}>{currentData.description}</p>
+
+        {/* Подсказка для одиночного выбора */}
+        {!currentData.multiple && (
+          <p className={styles.singleSelectHint}>
+            {t('catalog.singleSelect')}
+          </p>
+        )}
+
         {currentData.multiple && (
           <p className={styles.selectionCount}>
             {t('catalog.selected')}: {(selected[step] || []).length} / {currentData.maxSelect}
           </p>
         )}
+
         <div className={styles.optionsGrid}>
           {currentOptions.map((option) => (
             <div

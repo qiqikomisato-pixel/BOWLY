@@ -7,12 +7,19 @@ import {
   useGetOrdersQuery, 
   useGetMeQuery,
   useLogoutMutation,
-  useUpdateProfileMutation  // <-- ДОБАВЛЕНО
+  useUpdateProfileMutation
 } from '../../api/api'
 import { api } from '../../api/api'
 import { setCredentials, clearCredentials } from '../../store/slices/authSlice'
 import pageStyles from '../../styles/page.module.css'
 import styles from './Profile.module.css'
+
+// Валидация телефона: только цифры, +, -, пробелы; длина 10-15 цифр
+const isValidPhone = (phone) => {
+  if (!phone) return true // пустой — ок (поле необязательное)
+  const cleaned = phone.replace(/[\s-]/g, '')
+  return /^\+?\d{10,15}$/.test(cleaned)
+}
 
 export default function Profile() {
   const { t } = useTranslation()
@@ -21,7 +28,6 @@ export default function Profile() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
 
-  // Читаем вкладку с приоритетом: URL-параметр > location.state > sessionStorage > 'orders'
   const getInitialTab = () => {
     if (searchParams.get('tab')) {
       sessionStorage.setItem('profileTab', searchParams.get('tab'))
@@ -31,34 +37,30 @@ export default function Profile() {
       sessionStorage.setItem('profileTab', location.state.activeTab)
       return location.state.activeTab
     }
-    return sessionStorage.getItem('profileTab') || 'orders'
+    return sessionStorage.getItem('profileTab') || 'data'
   }
 
   const [activeTab, setActiveTab] = useState(getInitialTab)
 
-  // Функция переключения вкладок с сохранением в sessionStorage
   const handleTabChange = (tab) => {
     setActiveTab(tab)
     sessionStorage.setItem('profileTab', tab)
   }
 
-  // Получаем свежие данные пользователя
   const { data: currentUser } = useGetMeQuery(undefined, {
     refetchOnMountOrArgChange: 30,
   })
 
   const [logoutMutation] = useLogoutMutation()
-  const [updateProfile, { isLoading: isUpdating }] = useUpdateProfileMutation()  // <-- ПЕРЕНЕСЕНО НАВЕРХ
+  const [updateProfile, { isLoading: isUpdating }] = useUpdateProfileMutation()
 
-  // Получаем рецепты и заказы (автоматически подставят токен)
   const { data: recipes = [], isLoading: recipesLoading } = useGetRecipesQuery()
   const { data: orders = [], isLoading: ordersLoading } = useGetOrdersQuery()
 
-  // Состояние для редактирования
   const [isEditing, setIsEditing] = useState(false)
   const [editData, setEditData] = useState({ name: '', phone: '', address: '' })
+  const [phoneError, setPhoneError] = useState('') // <-- ДОБАВЛЕНО
 
-  // Обновляем форму редактирования, когда приходят данные пользователя
   useEffect(() => {
     if (currentUser) {
       setEditData({
@@ -66,11 +68,19 @@ export default function Profile() {
         phone: currentUser.phone || '',
         address: currentUser.address || '',
       })
+      setPhoneError('')
     }
   }, [currentUser])
 
-  // Сохранение профиля
   const handleSaveProfile = async () => {
+    setPhoneError('')
+
+    // Валидация телефона
+    if (editData.phone && !isValidPhone(editData.phone)) {
+      setPhoneError(t('profile.invalidPhone'))
+      return
+    }
+
     try {
       const updatedUser = await updateProfile(editData).unwrap()
       dispatch(setCredentials({ user: updatedUser }))
@@ -80,14 +90,12 @@ export default function Profile() {
     }
   }
 
-  // Функция выхода из аккаунта
   const handleLogout = async () => {
     try {
       await logoutMutation().unwrap()
     } catch (err) {
       console.error('Logout error:', err)
     } finally {
-      // В любом случае очищаем всё
       dispatch(clearCredentials())
       dispatch(api.util.resetApiState())
       sessionStorage.removeItem('profileTab')
@@ -101,6 +109,7 @@ export default function Profile() {
       cooking: styles.statusCooking,
       delivering: styles.statusDelivering,
       pending: styles.statusPending,
+      cancelled: styles.statusCancelled, // <-- ДОБАВЛЕНО
     }
     return map[statusKey] || styles.statusPending
   }
@@ -132,7 +141,6 @@ export default function Profile() {
       </div>
 
       <div className={styles.tabContent}>
-        {/* ВКЛАДКА: ДАННЫЕ ПОЛЬЗОВАТЕЛЯ */}
         {activeTab === 'data' && (
           <div className={styles.dataTab}>
             <div className={styles.field}>
@@ -156,12 +164,18 @@ export default function Profile() {
             <div className={styles.field}>
               <label>{t('profile.phone')}</label>
               {isEditing ? (
-                <input 
-                  type="tel" 
-                  value={editData.phone} 
-                  onChange={(e) => setEditData({...editData, phone: e.target.value})} 
-                  placeholder="+7..."
-                />
+                <>
+                  <input 
+                    type="tel" 
+                    value={editData.phone} 
+                    onChange={(e) => {
+                      setEditData({...editData, phone: e.target.value})
+                      setPhoneError('')
+                    }} 
+                    placeholder="+7..."
+                  />
+                  {phoneError && <span className={styles.error}>{phoneError}</span>}
+                </>
               ) : (
                 <input type="tel" value={currentUser?.phone || t('profile.notFilled')} readOnly />
               )}
@@ -183,7 +197,15 @@ export default function Profile() {
 
             <div className={styles.field}>
               <label>{t('profile.role')}</label>
-              <input type="text" value={currentUser?.role === 'admin' ? t('profile.roleAdmin') : t('profile.roleUser')} readOnly />
+              <input 
+                type="text" 
+                value={
+                  currentUser?.role === 'admin' || currentUser?.role === 'ADMIN' 
+                    ? t('profile.roleAdmin') 
+                    : t('profile.roleUser')
+                } 
+                readOnly 
+              />
             </div>
 
             <div className={styles.actions}>
@@ -205,7 +227,6 @@ export default function Profile() {
           </div>
         )}
 
-        {/* ВКЛАДКА: ЗАКАЗЫ */}
         {activeTab === 'orders' && (
           <div className={styles.ordersTab}>
             {ordersLoading ? (
@@ -225,11 +246,11 @@ export default function Profile() {
                     <span className={styles.orderDate}>{new Date(order.created_at).toLocaleDateString('ru-RU')}</span>
                   </div>
                   <div className={styles.orderDetails}>
-                    <span>{order.items.length} {t('profile.itemsCount')}</span>
+                    <span>{order.items?.length || 0} {t('profile.itemsCount')}</span>
                     <span className={styles.orderTotal}>{order.total_price} {t('units.rub')}</span>
                   </div>
                   <span className={`${styles.orderStatus} ${getStatusClass(order.status)}`}>
-                    {t(`profile.statuses.${order.status}`)}
+                    {t(`profile.statuses.${order.status}`) || order.status}
                   </span>
                 </div>
               ))
@@ -237,7 +258,6 @@ export default function Profile() {
           </div>
         )}
 
-        {/* ВКЛАДКА: РЕЦЕПТЫ */}
         {activeTab === 'recipes' && (
           <div className={styles.recipesTab}>
             {recipesLoading ? (
@@ -266,7 +286,6 @@ export default function Profile() {
         )}
       </div>
 
-      {/* Кнопка выхода */}
       <div className={styles.logoutBlock}>
         <button className={styles.logoutBtn} onClick={handleLogout}>
           {t('profile.logout')}

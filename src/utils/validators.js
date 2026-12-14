@@ -4,3 +4,9 @@ export const isValidEmail = (email) => {
   const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   return re.test(email)
 }
+
+export const isValidPhone = (phone) => {
+  if (!phone) return true // пустой — ок (поле необязательное)
+  const cleaned = phone.replace(/[\s-]/g, '')
+  return /^\+?\d{10,15}$/.test(cleaned)
+}

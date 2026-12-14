@@ -14,9 +14,9 @@ export default function Checkout() {
   const { items, totalPrice } = useSelector(state => state.cart)
   const currentUser = useSelector(state => state.auth.user)
   const [createOrder, { isLoading, error }] = useCreateOrderMutation()
-  
-  // Флаг для блокировки перехода на корзину во время оформления
+
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [validationError, setValidationError] = useState('')
 
   const [formData, setFormData] = useState({
     address: currentUser?.address || '',
@@ -25,31 +25,44 @@ export default function Checkout() {
     comment: '',
   })
 
-  // Если корзина пуста — уходим (но не во время оформления заказа)
   useEffect(() => {
-    if (items.length === 0 && !isSubmitting) {
-      navigate('/cart')
-    }
+    if (items.length === 0 && !isSubmitting) navigate('/cart')
   }, [items, navigate, isSubmitting])
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
+    setValidationError('')
   }
+
+  // Минимальное допустимое время = сейчас + 2 часа
+  const minDateTime = new Date(Date.now() + 2 * 60 * 60 * 1000)
+  const minDateStr = minDateTime.toISOString().split('T')[0]
+  const minTimeStr = minDateTime.toTimeString().slice(0, 5)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    
-    // Блокируем переход на корзину
+    setValidationError('')
+
+    if (!formData.date || !formData.time) {
+      setValidationError(t('checkout.selectDateTime') || 'Выберите дату и время')
+      return
+    }
+
+    const selected = new Date(`${formData.date}T${formData.time}`)
+    if (selected < minDateTime) {
+      setValidationError(t('checkout.tooEarly'))
+      return
+    }
+
     setIsSubmitting(true)
 
-    // Формируем items для бэкенда
     const orderItems = items.map(item => ({
       type: item.type || 'set',
-      set_id: item.type === 'set' 
-        ? (typeof item.set_id === 'number' ? item.set_id : parseInt(item.set_id)) 
+      set_id: item.type === 'set'
+        ? (typeof item.set_id === 'number' ? item.set_id : parseInt(item.set_id))
         : null,
-      recipe_id: item.type === 'custom' 
-        ? (typeof item.recipe_id === 'number' ? item.recipe_id : parseInt(item.recipe_id)) 
+      recipe_id: item.type === 'custom'
+        ? (typeof item.recipe_id === 'number' ? item.recipe_id : parseInt(item.recipe_id))
         : null,
       name: item.name,
       quantity: item.quantity,
@@ -71,7 +84,6 @@ export default function Checkout() {
       navigate('/profile', { state: { activeTab: 'orders' } })
     } catch (err) {
       console.error('Order failed:', err)
-      // Разблокируем, если ошибка — пользователь может попробовать снова
       setIsSubmitting(false)
     }
   }
@@ -84,69 +96,42 @@ export default function Checkout() {
       <p className={pageStyles.subtitle}>{t('checkout.subtitle')}</p>
 
       <form onSubmit={handleSubmit} className={styles.checkoutForm}>
-        {/* Адрес */}
         <div className={styles.field}>
           <label>{t('checkout.address')}</label>
-          <input
-            type="text"
-            name="address"
-            value={formData.address}
-            onChange={handleChange}
-            required
-            placeholder={t('checkout.addressPlaceholder')}
-          />
+          <input type="text" name="address" value={formData.address}
+            onChange={handleChange} required placeholder={t('checkout.addressPlaceholder')} />
         </div>
 
-        {/* Дата и Время */}
         <div className={styles.row}>
           <div className={styles.field}>
             <label>{t('checkout.date')}</label>
-            <input
-              type="date"
-              name="date"
-              value={formData.date}
-              onChange={handleChange}
-              required
-              min={new Date().toISOString().split('T')[0]}
-            />
+            <input type="date" name="date" value={formData.date}
+              onChange={handleChange} required min={minDateStr} />
           </div>
           <div className={styles.field}>
             <label>{t('checkout.time')}</label>
-            <input
-              type="time"
-              name="time"
-              value={formData.time}
-              onChange={handleChange}
-              required
-            />
+            <input type="time" name="time" value={formData.time}
+              onChange={handleChange} required
+              min={formData.date === minDateStr ? minTimeStr : undefined} />
           </div>
         </div>
 
-        {/* Комментарий */}
         <div className={styles.field}>
           <label>{t('checkout.comment')}</label>
-          <textarea
-            name="comment"
-            value={formData.comment}
-            onChange={handleChange}
-            rows={3}
-            placeholder={t('checkout.commentPlaceholder')}
-          />
+          <textarea name="comment" value={formData.comment}
+            onChange={handleChange} rows={3} placeholder={t('checkout.commentPlaceholder')} />
         </div>
 
-        {/* Итого */}
         <div className={styles.summary}>
           <span>{t('checkout.total')}</span>
           <span className={styles.totalPrice}>{totalPrice} {t('units.rub')}</span>
         </div>
 
-        {/* Ошибка — безопасное отображение */}
-        {error && (
+        {validationError && <p className={styles.error}>{validationError}</p>}
+        {error && !validationError && (
           <p className={styles.error}>
-            {typeof error?.data?.detail === 'string' 
-              ? error.data.detail 
-              : Array.isArray(error?.data?.detail) 
-              ? error.data.detail[0]?.msg || t('checkout.error')
+            {typeof error?.data?.detail === 'string' ? error.data.detail
+              : Array.isArray(error?.data?.detail) ? (error.data.detail[0]?.msg || t('checkout.error'))
               : t('checkout.error')}
           </p>
         )}

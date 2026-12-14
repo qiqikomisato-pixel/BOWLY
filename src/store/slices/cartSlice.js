@@ -1,6 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit'
 
-// Загружаем корзину из localStorage
 const loadCart = () => {
   try {
     const saved = localStorage.getItem('cart')
@@ -24,15 +23,25 @@ const cartSlice = createSlice({
       const existing = state.items.find(item => item.id === newItem.id)
       
       if (existing) {
+        // Тот же товар (по id) — увеличиваем количество
         existing.quantity += newItem.quantity || 1
       } else {
-        state.items.push({ ...newItem, quantity: newItem.quantity || 1 })
+        // Проверяем, есть ли уже товар с таким же названием
+        const sameNameItems = state.items.filter(item => item.name === newItem.name)
+        
+        let finalItem = { ...newItem, quantity: newItem.quantity || 1 }
+        
+        if (sameNameItems.length > 0) {
+          // Добавляем суффикс (2), (3) и т.д.
+          finalItem.name = `${newItem.name} (${sameNameItems.length + 1})`
+        }
+        
+        state.items.push(finalItem)
       }
       
       state.totalCount = state.items.reduce((sum, item) => sum + item.quantity, 0)
       state.totalPrice = state.items.reduce((sum, item) => sum + item.price * item.quantity, 0)
       
-      // Сохраняем в localStorage
       localStorage.setItem('cart', JSON.stringify(state))
     },
     removeItem: (state, action) => {

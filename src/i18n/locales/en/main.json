@@ -4,6 +4,7 @@
     "loading": "Loading...",
     "save": "Save",
     "back": "Back",
+    "forward": "Next →",
     "notFound": "Page not found"
   },
   "header": {
@@ -56,6 +57,8 @@
     "edit": "Edit",
     "addToCart": "Add to cart",
     "notFound": "Set not found",
+    "page": "Page",
+    "of": "of",
     "noDescription": "No description"
   },
   "units": {
@@ -85,7 +88,8 @@
       "sauce": "What will give flavor to your bowl?",
       "topping": "The finishing touch"
     },
-    "selected": "Selected"
+    "selected": "Selected",
+    "singleSelect": "You can select only one option"
   },
   "myBowl": {
     "title": "My Bowl",
@@ -138,7 +142,8 @@
     "total": "Total to pay:",
     "confirm": "Confirm order",
     "processing": "Processing...",
-    "error": "Failed to place order. Please try again."
+    "error": "Failed to place order. Please try again.",
+    "tooEarly": "Delivery available in at least 2 hours"
   },
   "profile": {
     "title": "Profile",
@@ -161,6 +166,9 @@
       "delivered": "Delivered",
       "cancelled": "Cancelled"
     },
+    "phone": "Phone",
+    "address": "Address",
+    "role": "Role",
     "notFilled": "Not filled",
     "itemsCount": "items",
     "loading": "Loading...",
@@ -170,7 +178,8 @@
     "roleAdmin": "Administrator",
     "roleUser": "User",
     "addressPlaceholder": "Street, house, apartment",
-    "logout": "Logout"
+    "logout": "Logout",
+    "invalidPhone": "Invalid phone number"
   },
   "phone": "Phone",
   "address": "Address",
@@ -257,7 +266,9 @@
     "registerLink": "Register",
     "loginLink": "Login",
     "error": "Please fill in all fields",
-    "passwordMismatch": "Passwords do not match"
+    "passwordMismatch": "Passwords do not match",
+    "invalidEmail": "Invalid email",
+    "passwordTooShort": "Password must be at least 6 characters"
   },
   "placeholder": {
     "address": "Street, house",
