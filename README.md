@@ -61,12 +61,12 @@ chmod +x install.sh
 ```
 
 ### Скрипт автоматически:
-Скопирует .env.dev → .env
-Установит зависимости фронтенда (npm install)
-Применит миграции базы данных (Alembic)
-Заполнит БД тестовыми данными (сиды)
-Запустит все контейнеры
-После запуска открой в браузере:
-Frontend: http://localhost:5173
-Backend API: http://localhost:8000
-Swagger-документация: http://localhost:8000/docs
+- Скопирует .env.dev → .env
+- Установит зависимости фронтенда (npm install)
+- Применит миграции базы данных (Alembic)
+- Заполнит БД тестовыми данными (сиды)
+- Запустит все контейнеры
+- После запуска открой в браузере:
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:8000
+- Swagger-документация: http://localhost:8000/docs
