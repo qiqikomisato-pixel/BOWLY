@@ -52,14 +52,15 @@
 
 ```cmd
 install.bat
-
+```
 #### macOS / Linux
 
 ```cmd
 chmod +x install.sh
 ./install.sh
+```
 
-Скрипт автоматически:
+### Скрипт автоматически:
 Скопирует .env.dev → .env
 Установит зависимости фронтенда (npm install)
 Применит миграции базы данных (Alembic)
