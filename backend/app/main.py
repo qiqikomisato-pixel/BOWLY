@@ -11,7 +11,8 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:5173",  # Vite dev server
+        "http://localhost:5173",
+        "http://localhost:9000",  # Vite dev server
         "http://localhost:3000",  # На всякий случай
         "http://127.0.0.1:5173",
         "http://127.0.0.1:3000",
@@ -33,3 +34,7 @@ app.include_router(admin.router)
 @app.get("/")
 async def root():
     return {"message": "BOWLY API is running!"}
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
