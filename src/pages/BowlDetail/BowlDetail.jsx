@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate, Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 import { 
@@ -15,7 +15,7 @@ import pageStyles from '../../styles/page.module.css'
 import styles from './BowlDetail.module.css'
 import { formatWeight } from '../../utils/format'
 import NotFound from '../NotFound/NotFound'
-// Маппинг шагов на ключи переводов
+
 const stepToKey = {
   1: 'base',
   2: 'protein',
@@ -25,80 +25,82 @@ const stepToKey = {
 }
 
 export default function BowlDetail() {
-    const { id } = useParams()
-    const navigate = useNavigate()
-    const { t, i18n } = useTranslation()
-    const dispatch = useDispatch()
-    const lang = i18n.language === 'en' ? 'en' : 'ru'
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { t, i18n } = useTranslation()
+  const dispatch = useDispatch()
+  const lang = i18n.language === 'en' ? 'en' : 'ru'
 
-    const { data: recipe, isLoading, isError } = useGetRecipeByIdQuery(id)
-    const [updateRecipe, { isLoading: isUpdating }] = useUpdateRecipeMutation()
-    const { data: allIngredients = [] } = useGetIngredientsQuery({ lang })
-    const { data: recipes = [] } = useGetRecipesQuery()
-    
-    const [isEditing, setIsEditing] = useState(false)
-    const [newName, setNewName] = useState('')
+  const from = location.state?.from
+  const orderId = location.state?.orderId
 
-    useEffect(() => {
-      if (recipe) {
-        setNewName(recipe.name)
-      }
-    }, [recipe])
+  const { data: recipe, isLoading, isError } = useGetRecipeByIdQuery(id)
+  const [updateRecipe, { isLoading: isUpdating }] = useUpdateRecipeMutation()
+  const { data: allIngredients = [] } = useGetIngredientsQuery({ lang })
+  const { data: recipes = [] } = useGetRecipesQuery()
+  
+  const [isEditing, setIsEditing] = useState(false)
+  const [newName, setNewName] = useState('')
 
-    // Собираем список ингредиентов с полными данными
-    const selectedItems = useMemo(() => {
-      if (!recipe || !allIngredients.length) return []
-
-      const items = []
-      const ingredients = recipe.ingredients
-
-      Object.keys(ingredients).forEach(stepKey => {
-        const stepNum = parseInt(stepKey)
-        const selectedIds = ingredients[stepKey]
-        const ids = Array.isArray(selectedIds) ? selectedIds : [selectedIds]
-        
-        ids.forEach(ingId => {
-          const ingredient = allIngredients.find(i => i.id === ingId)
-          if (ingredient) {
-            items.push({ ...ingredient, step: stepNum })
-          }
-        })
-      })
-
-      return items
-    }, [recipe, allIngredients])
-
-    const [renameError, setRenameError] = useState('')
-
-    const handleSaveName = async () => {
-      setRenameError('')
-    
-      if (!newName.trim()) {
-        setRenameError('bowlDetail.emptyName')
-        return
-      }
-
-      if (newName.trim() === recipe.name) {
-        setIsEditing(false)
-        return
-      }
-
-      // Проверяем дубликат среди уже загруженных рецептов
-      const duplicate = recipes.find(r => r.name === newName.trim() && r.id !== recipe.id)
-
-      if (duplicate) {
-        setRenameError('bowlDetail.nameExists')
-        return
-      }
-
-      try {
-        await updateRecipe({ id: recipe.id, name: newName.trim() }).unwrap()
-        setIsEditing(false)
-      } catch (err) {
-        setRenameError('bowlDetail.renameError')
-        console.error('Ошибка при переименовании:', err)
-      }
+  useEffect(() => {
+    if (recipe) {
+      setNewName(recipe.name)
     }
+  }, [recipe])
+
+  const selectedItems = useMemo(() => {
+    if (!recipe || !allIngredients.length) return []
+
+    const items = []
+    const ingredients = recipe.ingredients
+
+    Object.keys(ingredients).forEach(stepKey => {
+      const stepNum = parseInt(stepKey)
+      const selectedIds = ingredients[stepKey]
+      const ids = Array.isArray(selectedIds) ? selectedIds : [selectedIds]
+      
+      ids.forEach(ingId => {
+        const ingredient = allIngredients.find(i => i.id === ingId)
+        if (ingredient) {
+          items.push({ ...ingredient, step: stepNum })
+        }
+      })
+    })
+
+    return items
+  }, [recipe, allIngredients])
+
+  const [renameError, setRenameError] = useState('')
+
+  const handleSaveName = async () => {
+    setRenameError('')
+  
+    if (!newName.trim()) {
+      setRenameError('bowlDetail.emptyName')
+      return
+    }
+
+    if (newName.trim() === recipe.name) {
+      setIsEditing(false)
+      return
+    }
+
+    const duplicate = recipes.find(r => r.name === newName.trim() && r.id !== recipe.id)
+
+    if (duplicate) {
+      setRenameError('bowlDetail.nameExists')
+      return
+    }
+
+    try {
+      await updateRecipe({ id: recipe.id, name: newName.trim() }).unwrap()
+      setIsEditing(false)
+    } catch (err) {
+      setRenameError('bowlDetail.renameError')
+      console.error('Ошибка при переименовании:', err)
+    }
+  }
 
   const handleAddToCart = () => {
     dispatch(addItem({
@@ -121,7 +123,6 @@ export default function BowlDetail() {
   }
 
   const handleEdit = () => {
-    // Сбрасываем конструктор и заполняем ингредиентами из рецепта
     dispatch(resetConstructor())
     
     const ingredients = recipe.ingredients
@@ -135,11 +136,20 @@ export default function BowlDetail() {
       })
     })
     
-    // Переходим на последний заполненный шаг
     const lastStep = Math.max(...Object.keys(ingredients).map(Number), 1)
     dispatch(setStep(lastStep))
     
     navigate('/catalog')
+  }
+
+  const handleBack = () => {
+    if (from === 'recipes') {
+      navigate('/profile?tab=recipes')
+    } else if (from === 'order' && orderId) {
+      navigate(`/order/${orderId}`)
+    } else {
+      navigate(-1)
+    }
   }
 
   if (isLoading) return <div className={pageStyles.container}>{t('common.loading')}</div>
@@ -151,8 +161,8 @@ export default function BowlDetail() {
   return (
     <div className={pageStyles.container}>
       <div className={styles.backWrap}>
-        <button onClick={() => navigate('/profile?tab=recipes')} className={styles.backLink}>
-            ← {t('common.back')}
+        <button onClick={handleBack} className={styles.backLink}>
+          ← {t('common.back')}
         </button>
       </div>
       
@@ -162,7 +172,6 @@ export default function BowlDetail() {
         </div>
         
         <div className={styles.info}>
-          {/* Название с возможностью редактирования */}
           {isEditing ? (
             <div className={styles.editNameBlock}>
               <input
@@ -190,10 +199,10 @@ export default function BowlDetail() {
             >
               {recipe.name} ✏️
             </h1>
-            )}
-            {renameError && (
-                <p className={styles.renameError}>{t(renameError)}</p>
-            )}
+          )}
+          {renameError && (
+            <p className={styles.renameError}>{t(renameError)}</p>
+          )}
           <div className={styles.bjuBlock}>
             <span>🔥 {Math.round(recipe.total_calories)} {t('units.kcal')}</span>
             <span>💪 {recipe.total_protein.toFixed(1)}{t('units.gram')} {t('units.protein')}</span>

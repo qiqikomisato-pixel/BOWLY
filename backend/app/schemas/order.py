@@ -1,16 +1,16 @@
 from pydantic import BaseModel
 from datetime import datetime
-from typing import Optional, List
+from typing import Optional, List, Any
 
 
 class OrderItemCreate(BaseModel):
-    type: str  # "set" или "custom"
-    set_id: Optional[int] = None
+    type: str
+    set_id: Optional[str] = None
     recipe_id: Optional[int] = None
     name: Optional[str] = None
     quantity: int = 1
     price: float
-    ingredients_snapshot: Optional[dict] = None
+    ingredients_snapshot: Optional[Any] = None  # <-- Any (принимает list, dict, null)
 
 
 class OrderCreate(BaseModel):
@@ -29,14 +29,13 @@ class OrderItemResponse(BaseModel):
     recipe_id: Optional[int] = None
     quantity: int
     price: float
-    ingredients_snapshot: Optional[dict] = None
+    ingredients_snapshot: Optional[Any] = None  # <-- Any (принимает любой формат из БД)
 
     class Config:
         from_attributes = True
 
 
 class UserBrief(BaseModel):
-    """Краткая информация о пользователе для отображения в заказе"""
     id: int
     name: Optional[str] = None
     email: str
@@ -48,7 +47,7 @@ class UserBrief(BaseModel):
 class OrderResponse(BaseModel):
     id: int
     user_id: int
-    user: Optional[UserBrief] = None  # <-- добавлено для админки
+    user: Optional[UserBrief] = None
     status: str
     total_price: float
     delivery_address: str

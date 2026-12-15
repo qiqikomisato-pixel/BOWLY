@@ -58,16 +58,13 @@ export default function Checkout() {
 
     const orderItems = items.map(item => ({
       type: item.type || 'set',
-      set_id: item.type === 'set'
-        ? (typeof item.set_id === 'number' ? item.set_id : parseInt(item.set_id))
-        : null,
-      recipe_id: item.type === 'custom'
-        ? (typeof item.recipe_id === 'number' ? item.recipe_id : parseInt(item.recipe_id))
-        : null,
+      set_id: item.type === 'set' ? (item.set_id || item.id) : null,
+      recipe_id: item.type === 'custom' ? (item.recipe_id || item.id) : null,
       name: item.name,
       quantity: item.quantity,
       price: item.price,
-      ingredients_snapshot: item.type === 'custom' ? item.ingredients : null,
+      // Передаём snapshot на бэк (для сетов — из корзины, для кастомных — из конструктора)
+      ingredients_snapshot: item.ingredients_snapshot || (item.type === 'custom' ? item.ingredients : null),
     }))
 
     const orderPayload = {

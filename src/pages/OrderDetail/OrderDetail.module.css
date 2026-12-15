@@ -227,3 +227,47 @@
     font-size: 24px;
   }
 }
+.itemFull {
+  width: 100%;
+  padding: 8px 0;
+}
+
+.itemHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ingredientsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  padding-left: 32px;
+}
+
+.ingredientTag {
+  background: var(--bg-card, #F5EDE3);
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  color: var(--color-text, #7A6A5A);
+}
+
+.orderItemLink {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border-bottom: 1px solid var(--border-color, #E8DDD0);
+  padding: 12px 0;
+  transition: opacity 0.2s;
+}
+
+.orderItemLink:hover {
+  opacity: 0.7;
+}
+
+.orderItem {
+  border-bottom: 1px solid var(--border-color, #E8DDD0);
+  padding: 12px 0;
+}

@@ -14,9 +14,8 @@ import { setCredentials, clearCredentials } from '../../store/slices/authSlice'
 import pageStyles from '../../styles/page.module.css'
 import styles from './Profile.module.css'
 
-// Валидация телефона: только цифры, +, -, пробелы; длина 10-15 цифр
 const isValidPhone = (phone) => {
-  if (!phone) return true // пустой — ок (поле необязательное)
+  if (!phone) return true
   const cleaned = phone.replace(/[\s-]/g, '')
   return /^\+?\d{10,15}$/.test(cleaned)
 }
@@ -59,7 +58,7 @@ export default function Profile() {
 
   const [isEditing, setIsEditing] = useState(false)
   const [editData, setEditData] = useState({ name: '', phone: '', address: '' })
-  const [phoneError, setPhoneError] = useState('') // <-- ДОБАВЛЕНО
+  const [phoneError, setPhoneError] = useState('')
 
   useEffect(() => {
     if (currentUser) {
@@ -75,7 +74,6 @@ export default function Profile() {
   const handleSaveProfile = async () => {
     setPhoneError('')
 
-    // Валидация телефона
     if (editData.phone && !isValidPhone(editData.phone)) {
       setPhoneError(t('profile.invalidPhone'))
       return
@@ -109,7 +107,7 @@ export default function Profile() {
       cooking: styles.statusCooking,
       delivering: styles.statusDelivering,
       pending: styles.statusPending,
-      cancelled: styles.statusCancelled, // <-- ДОБАВЛЕНО
+      cancelled: styles.statusCancelled,
     }
     return map[statusKey] || styles.statusPending
   }
@@ -269,7 +267,7 @@ export default function Profile() {
                 <div 
                   key={recipe.id} 
                   className={styles.recipeCard}
-                  onClick={() => navigate(`/bowl/${recipe.id}`)}
+                  onClick={() => navigate(`/bowl/${recipe.id}`, { state: { from: 'recipes' } })}
                   style={{ cursor: 'pointer' }}
                 >
                   <h3 className={styles.recipeName}>{recipe.name}</h3>

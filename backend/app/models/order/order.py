@@ -50,7 +50,7 @@ class OrderItem(Base):
     type: Mapped[str] = mapped_column(String(10), nullable=False)
     
     # Если type="set"
-    set_id: Mapped[int | None] = mapped_column(Integer, nullable=True)  # <-- Изменили str на int
+    set_id: Mapped[str | None] = mapped_column(String(50), nullable=True)
     
     # Если type="custom"
     recipe_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("recipes.id"), nullable=True)
