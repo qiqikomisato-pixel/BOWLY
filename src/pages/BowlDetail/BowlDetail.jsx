@@ -237,4 +237,5 @@ export default function BowlDetail() {
       </div>
     </div>
   )
+  
 }
